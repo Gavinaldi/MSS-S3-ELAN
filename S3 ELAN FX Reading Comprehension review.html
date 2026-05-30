@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>S3 ELAN FX — Reading Comprehension Review</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f2ede8;
+    --surface: #fdfaf7;
+    --ink: #1c1714;
+    --mid: #4a4038;
+    --rule: #d8d0c6;
+    --navy: #1c3252;
+    --sienna: #8b3a1e;
+    --teal: #1a5550;
+    --gold: #b8860b;
+    --correct-bg: #eaf5ec;
+    --correct: #1a5c35;
+    --wrong-bg: #fdf0ec;
+    --wrong: #8b2a1a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--ink); padding-bottom: 5rem; }
+
+  header {
+    background: var(--navy);
+    padding: 3rem 2rem 2.5rem;
+    position: relative;
+    overflow: hidden;
+    color: white;
+  }
+  header::after {
+    content: 'RC';
+    position: absolute; right: 1.5rem; bottom: -1rem;
+    font-family: 'Cormorant Garamond', serif; font-size: 9rem;
+    color: rgba(255,255,255,0.05); line-height: 1; pointer-events: none;
+    font-weight: 700;
+  }
+  .ht { font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: #8ab0d8; margin-bottom: 0.5rem; font-weight: 500; }
+  header h1 { font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem,5vw,3.2rem); font-weight: 700; line-height: 1.05; }
+  header h1 em { color: var(--gold); font-style: italic; }
+  .hsub { margin-top: 0.6rem; font-size: 0.88rem; color: #8a9abb; font-weight: 300; }
+
+  .bar { position: sticky; top: 0; z-index: 100; background: var(--ink); padding: 0.6rem 2rem; display: flex; gap: 1rem; align-items: center; }
+  .bl { font-size: 0.68rem; color: #666; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 500; white-space: nowrap; }
+  .bt { flex: 1; height: 5px; background: #2a2420; border-radius: 3px; }
+  .bf { height: 100%; background: linear-gradient(90deg, var(--navy), var(--teal)); border-radius: 3px; transition: width 0.35s; width: 0%; }
+  .bc { font-size: 0.8rem; color: #aaa; white-space: nowrap; }
+
+  main { max-width: 900px; margin: 0 auto; padding: 2.5rem 1.5rem; }
+  .sec { margin-bottom: 3.5rem; }
+  .sh { display: flex; gap: 0.75rem; align-items: baseline; border-bottom: 2px solid var(--navy); padding-bottom: 0.5rem; margin-bottom: 1.75rem; }
+  .sn { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 700; color: var(--sienna); line-height: 1; }
+  .st { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-weight: 600; color: var(--ink); }
+
+  .card { background: var(--surface); border: 1px solid var(--rule); border-radius: 3px; padding: 1.5rem 1.75rem; margin-bottom: 1.25rem; }
+  .card h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 700; color: var(--navy); margin-bottom: 0.75rem; }
+  .card p, .card li { font-size: 0.93rem; line-height: 1.75; color: var(--mid); }
+  .card ul, .card ol { padding-left: 1.5rem; margin: 0.5rem 0; }
+  .card li { margin-bottom: 0.35rem; }
+  .ex { color: var(--teal); font-style: italic; }
+  .note { background: #fffaea; border-left: 3px solid var(--gold); padding: 0.6rem 1rem; margin-top: 0.75rem; font-size: 0.87rem; color: var(--mid); border-radius: 0 3px 3px 0; }
+  .strat { background: #edf2f8; border-left: 3px solid var(--navy); padding: 0.6rem 1rem; margin-top: 0.6rem; font-size: 0.87rem; color: var(--mid); border-radius: 0 3px 3px 0; }
+
+  /* PASSAGE BOX */
+  .pbox { background: var(--surface); border: 1px solid var(--rule); border-radius: 3px; padding: 1.5rem 1.75rem; font-size: 0.93rem; line-height: 1.85; margin-bottom: 1.5rem; }
+  .pbox p { margin-bottom: 0.6rem; }
+  .pbox .para-num { font-weight: 600; color: var(--sienna); margin-right: 0.3rem; font-size: 0.88rem; }
+  .line-nums { display: grid; grid-template-columns: 2rem 1fr; gap: 0 0.5rem; }
+  .ln { font-size: 0.7rem; color: #bbb; text-align: right; padding-top: 0.25rem; font-weight: 600; }
+  .ltext { }
+
+  /* Q BLOCKS */
+  .qb { background: var(--surface); border: 1px solid var(--rule); border-radius: 3px; padding: 1.2rem 1.5rem; margin-bottom: 1rem; transition: box-shadow 0.2s; }
+  .qb:hover { box-shadow: 0 2px 14px rgba(0,0,0,0.06); }
+  .qt { font-size: 0.68rem; color: var(--gold); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 0.35rem; font-weight: 500; }
+  .qs { font-size: 0.95rem; line-height: 1.65; margin-bottom: 0.85rem; }
+
+  .opts { display: flex; flex-direction: column; gap: 0.4rem; }
+  .ob { background: var(--bg); border: 1.5px solid var(--rule); border-radius: 3px; padding: 0.5rem 1rem; text-align: left; cursor: pointer; font-family: 'Outfit', sans-serif; font-size: 0.91rem; color: var(--ink); display: flex; align-items: center; gap: 0.6rem; transition: all 0.15s; }
+  .ob:hover:not(:disabled) { border-color: var(--navy); background: #edf2f8; }
+  .ob .ol { font-weight: 600; color: var(--navy); min-width: 1.1rem; }
+  .ob.correct { background: var(--correct-bg); border-color: var(--correct); color: var(--correct); }
+  .ob.wrong { background: var(--wrong-bg); border-color: var(--wrong); color: var(--wrong); text-decoration: line-through; }
+  .ob.reveal { background: var(--correct-bg); border-color: var(--correct); color: var(--correct); }
+
+  .fb { margin-top: 0.65rem; padding: 0.55rem 0.9rem; border-radius: 3px; font-size: 0.87rem; line-height: 1.55; display: none; }
+  .fb.show { display: block; }
+  .fb.correct { background: var(--correct-bg); color: var(--correct); border-left: 3px solid var(--correct); }
+  .fb.wrong { background: var(--wrong-bg); color: var(--wrong); border-left: 3px solid var(--wrong); }
+
+  /* TEXT INPUT */
+  .tir { display: flex; flex-direction: column; gap: 0.5rem; }
+  .tir input, .tir textarea { width: 100%; border: 1.5px solid var(--rule); background: var(--bg); padding: 0.5rem 0.85rem; font-family: 'Outfit', sans-serif; font-size: 0.94rem; color: var(--ink); border-radius: 3px; transition: border-color 0.15s; }
+  .tir input:focus, .tir textarea:focus { outline: none; border-color: var(--navy); }
+  .tir input.correct, .tir textarea.correct { border-color: var(--correct); background: var(--correct-bg); color: var(--correct); }
+  .tir input.wrong, .tir textarea.wrong { border-color: var(--wrong); background: var(--wrong-bg); }
+  .tir textarea { resize: vertical; min-height: 70px; }
+  .chk { background: var(--navy); color: white; border: none; padding: 0.45rem 1.1rem; font-family: 'Outfit', sans-serif; font-size: 0.85rem; font-weight: 500; cursor: pointer; border-radius: 3px; transition: background 0.15s; align-self: flex-start; }
+  .chk:hover:not(:disabled) { background: #112238; }
+  .chk:disabled { opacity: 0.4; cursor: default; }
+
+  /* SENTENCE MATCH */
+  .match-grid { display: grid; grid-template-columns: 1fr 28px 220px; gap: 0.5rem; align-items: center; margin-bottom: 0.5rem; }
+  .match-stem { font-size: 0.92rem; line-height: 1.55; color: var(--mid); }
+  .match-sel { border: 1.5px solid var(--rule); background: var(--bg); padding: 0.35rem 0.5rem; font-family: 'Outfit', sans-serif; font-size: 0.88rem; border-radius: 3px; color: var(--ink); }
+  .match-sel:focus { outline: none; border-color: var(--navy); }
+  .match-sel.correct { border-color: var(--correct); background: var(--correct-bg); color: var(--correct); }
+  .match-sel.wrong { border-color: var(--wrong); background: var(--wrong-bg); }
+  @media(max-width:600px){ .match-grid { grid-template-columns: 1fr; } }
+
+  /* INLINE CLOZE */
+  .cloze-p { font-size: 0.93rem; line-height: 1.9; }
+  .ci { display: inline-block; border: none; border-bottom: 2px solid var(--gold); background: transparent; font-family: 'Outfit', sans-serif; font-size: 0.92rem; color: var(--ink); width: 120px; text-align: center; padding: 0 0.2rem; margin: 0 0.1rem; transition: border-color 0.15s; }
+  .ci:focus { outline: none; border-color: var(--navy); }
+  .ci.correct { border-color: var(--correct); color: var(--correct); }
+  .ci.wrong { border-color: var(--wrong); color: var(--wrong); }
+  .cnum { font-size: 0.7rem; vertical-align: super; color: var(--gold); font-weight: 600; }
+
+  /* SUMMARY CLOZE */
+  .sum-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 3px; padding: 1.5rem 1.75rem; font-size: 0.94rem; line-height: 1.9; margin-bottom: 1rem; }
+
+  .sub-row { margin-top: 1rem; display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
+  .sub-btn { background: var(--sienna); color: white; border: none; padding: 0.6rem 1.4rem; font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; font-weight: 700; cursor: pointer; border-radius: 3px; transition: background 0.15s; }
+  .sub-btn:hover:not(:disabled) { background: #6b2c16; }
+  .sub-btn:disabled { opacity: 0.4; cursor: default; }
+  .rst-btn { background: transparent; color: var(--mid); border: 1.5px solid var(--rule); padding: 0.6rem 1.2rem; font-family: 'Outfit', sans-serif; font-size: 0.87rem; cursor: pointer; border-radius: 3px; transition: all 0.15s; }
+  .rst-btn:hover { border-color: var(--navy); color: var(--navy); }
+  .res-box { background: var(--ink); color: white; border-radius: 3px; padding: 1.25rem 1.5rem; margin-top: 1.25rem; display: none; }
+  .res-box.show { display: block; }
+  .bsc { font-family: 'Cormorant Garamond', serif; font-size: 2.5rem; font-weight: 700; color: var(--gold); }
+  .res-box p { font-size: 0.87rem; color: #aaa; margin-top: 0.6rem; line-height: 1.7; }
+
+  .tfng-row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.5rem; }
+  .tfng-btn { background: var(--bg); border: 1.5px solid var(--rule); padding: 0.3rem 0.9rem; font-family: 'Outfit', sans-serif; font-size: 0.88rem; cursor: pointer; border-radius: 3px; transition: all 0.15s; font-weight: 500; }
+  .tfng-btn:hover:not(:disabled) { border-color: var(--navy); background: #edf2f8; }
+  .tfng-btn.correct { background: var(--correct-bg); border-color: var(--correct); color: var(--correct); }
+  .tfng-btn.wrong { background: var(--wrong-bg); border-color: var(--wrong); color: var(--wrong); }
+  .tfng-btn.reveal { background: var(--correct-bg); border-color: var(--correct); color: var(--correct); }
+
+  footer { text-align: center; padding: 2rem; font-size: 0.75rem; color: #999; border-top: 1px solid var(--rule); margin-top: 3rem; }
+  .tag { display: inline-block; background: var(--navy); color: white; font-size: 0.72rem; padding: 0.15rem 0.6rem; border-radius: 2px; font-weight: 500; margin-right: 0.4rem; vertical-align: middle; }
+  .tag.s { background: var(--sienna); }
+  .tag.t { background: var(--teal); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="ht">S3 ELAN · Final Exam Preparation</div>
+  <h1>Reading <em>Comprehension</em></h1>
+  <div class="hsub">Exam strategies · All question types · Exam-style practice</div>
+</header>
+
+<div class="bar">
+  <span class="bl">Progress</span>
+  <div class="bt"><div class="bf" id="bf"></div></div>
+  <span class="bc" id="bc">0 / 0 answered</span>
+</div>
+
+<main>
+
+<!-- §1 REVIEW NOTES -->
+<div class="sec">
+  <div class="sh"><span class="sn">§1</span><span class="st">Review Notes — Reading Comprehension Strategy</span></div>
+
+  <div class="card">
+    <h3>The RC Section at a Glance</h3>
+    <p>Reading Comprehension in your final exam is worth <strong>40 marks</strong>. The section includes a passage followed by multiple question types — each tests a different skill. Knowing what each question type is asking is half the battle.</p>
+    <div class="note">The biggest mistake students make: writing too much or too little. Match your answer length and format precisely to what the question asks.</div>
+  </div>
+
+  <div class="card">
+    <h3>Question Types You Will Face</h3>
+    <ul>
+      <li><span class="tag">Vocab</span> <strong>Find a word / phrase from the passage</strong> — a definition is given; you locate the exact word. Read the definition carefully: part of speech matters (noun? verb? adjective?).</li>
+      <li><span class="tag">Vocab</span> <strong>Vocabulary in context / dictionary meaning</strong> — a word has multiple definitions listed; choose the meaning that fits the passage. Check the line number and re-read the sentence carefully.</li>
+      <li><span class="tag s">Cloze</span> <strong>Fill-in-the-blank (cloze)</strong> — complete a sentence or short passage using words from the passage or a given list. Check for grammar fit (noun? verb? preposition?) and meaning fit.</li>
+      <li><span class="tag s">Cloze</span> <strong>Preposition cloze</strong> — fill in missing prepositions. These are mostly fixed collocations: <em>accused of, apply for, protected by, liable to</em>. Learn them as phrases.</li>
+      <li><span class="tag t">Comp</span> <strong>Comprehension questions (full sentences)</strong> — answer in complete sentences. The question word tells you what to find: <em>What / Who / Where / When / Why / How</em>. Start your answer with the subject of the sentence, not "Because" or "They".</li>
+      <li><span class="tag t">Comp</span> <strong>True / False / Not Given</strong> — determine whether each statement is supported, contradicted, or not addressed in the passage. "Not Given" means the passage is silent — it neither confirms nor denies.</li>
+      <li><span class="tag t">Comp</span> <strong>Sentence matching / completion</strong> — match half-sentences or select an option to logically complete each idea from the passage. Eliminate clearly wrong options first.</li>
+      <li><span class="tag s">Cloze</span> <strong>Summary cloze</strong> — complete a short summary paragraph about the passage. Answers must be paraphrased or lightly adapted — exact copying loses marks. Use the context before and after each blank to guide grammar and meaning.</li>
+      <li><span class="tag t">Comp</span> <strong>Referencing</strong> — a pronoun is given with its paragraph number; you state what it refers to. The answer must be the exact noun phrase the pronoun stands for, in the correct grammatical form. Do not write "it refers to…" — give only the referent.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Reading Strategy — How to Approach a Passage</h3>
+    <ol>
+      <li><strong>Skim first (1–2 min):</strong> Read the title and first sentence of each paragraph. Get the main topic, structure, and tone.</li>
+      <li><strong>Read the questions before close-reading:</strong> Know what you're looking for before you read every word.</li>
+      <li><strong>Underline as you read:</strong> Key names, numbers, and logical connectors (<em>however, therefore, in contrast</em>).</li>
+      <li><strong>Locate, don't recall:</strong> Always find the relevant part of the passage for each answer. Don't rely on memory — go back and check.</li>
+      <li><strong>Answer in your own words where possible:</strong> Especially for comprehension questions and summary cloze — don't copy full phrases unless essential.</li>
+    </ol>
+    <div class="strat">💡 <strong>For True/False/Not Given:</strong> "Not Given" is the hardest. If you can't find a sentence that either confirms or clearly contradicts the statement, the answer is Not Given. Be careful: a statement can <em>seem</em> true based on general knowledge but still be Not Given if the passage doesn't say it.</div>
+  </div>
+
+  <div class="card">
+    <h3>Writing Comprehension Answers</h3>
+    <p>For questions asking you to write in complete sentences:</p>
+    <ul>
+      <li>Match the question format. <em>"What does X need?"</em> → <em>"X needs a licence / X needs to apply for…"</em></li>
+      <li>Don't begin answers with <em>Because</em> unless the question says <em>Why</em> and the structure works.</li>
+      <li>For <em>What will happen to…?</em> questions: write the action in the future tense with the correct subject.</li>
+      <li>For <em>Where/Who/When</em> questions: include the information from the question in your answer to make a full sentence.</li>
+    </ul>
+    <p class="ex" style="margin-top:0.5rem">Question: "What is the maximum penalty for offenders?"<br>✗ "Fine of HK$5 million and two years."<br>✓ "The maximum penalty is a fine of HK$5 million and two years' imprisonment."</p>
+  </div>
+
+  <div class="card">
+    <h3>Summary Cloze — The Most Demanding Task</h3>
+    <p>A summary cloze asks you to complete a short paragraph that paraphrases the main ideas of the passage. Each blank requires a word or short phrase that:</p>
+    <ul>
+      <li>Is grammatically correct in the sentence</li>
+      <li>Fits the meaning of the surrounding context</li>
+      <li>Is semantically close to the passage content (but usually paraphrased)</li>
+    </ul>
+    <div class="note">
+      <strong>Key strategy:</strong> For each blank, (1) identify what part of speech is needed, (2) find the relevant sentence in the passage, (3) choose a word/phrase that fits both grammar and meaning. Multiple correct answers are usually possible.
+    </div>
+    <p style="margin-top:0.6rem">Example: If the passage says <em>"the animals were sent to overseas breeding centres"</em>, a summary cloze blank asking for <em>"the animals were __________ to other countries for ___________"</em> might accept <em>transferred / sent</em> and <em>breeding / reproduction / care</em>.</p>
+  </div>
+
+  <div class="card">
+    <h3>Referencing — Pronoun → Antecedent</h3>
+    <p>A referencing question gives you a pronoun and its paragraph number and asks: <em>"State what the following refer to."</em> You must identify the <strong>exact noun phrase</strong> the pronoun stands for.</p>
+    <p style="margin-top:0.6rem"><strong>Rules MSS marks strictly:</strong></p>
+    <ul>
+      <li><strong>Never write "it/they/this refers to…"</strong> — give only the referent itself.</li>
+      <li><strong>Case must match the pronoun.</strong> If the pronoun is plural (<em>them, these, they</em>), the referent must be plural. If singular (<em>it, this, he</em>), the referent must be singular.</li>
+      <li><strong>Boundary precision matters.</strong> <em>"kids"</em> alone will lose a mark if the full referent is <em>"the kids his age in Hong Kong"</em>. Include all necessary modifiers.</li>
+      <li><strong>Possessives.</strong> If the pronoun is possessive (<em>their, his, its</em>), the referent must also be in possessive form where required: <em>"students'"</em>, not <em>"students"</em>.</li>
+      <li><strong>Find the nearest plausible antecedent.</strong> Scan backwards from the pronoun in the passage. The antecedent is usually in the same or immediately preceding sentence.</li>
+    </ul>
+    <div class="note">
+      💡 <strong>Worked example:</strong> "Andy's habits are not the norm for kids his age in Hong Kong, as the vast majority of <strong>them</strong> are not getting the recommended amount of daily physical activity."<br><br>
+      <em>them</em> → refers back to <em>kids his age in Hong Kong</em> (or <em>kids Andy's age in Hong Kong</em>). The plural pronoun signals a plural noun phrase. Writing just <em>"kids"</em> loses the specifying information. Writing <em>"them refers to the kids his age"</em> is wrong format.
+    </div>
+  </div>
+</div>
+
+<!-- §2 PASSAGE -->
+<div class="sec">
+  <div class="sh"><span class="sn">§2</span><span class="st">Passage — "Shop Caught Selling Illegal Pets"</span></div>
+  <p style="font-size:0.87rem;color:var(--mid);margin-bottom:1.2rem;font-style:italic;">Read the passage carefully. Refer back to it for every question — do not rely on memory.</p>
+
+  <div class="pbox">
+    <div class="line-nums">
+      <span class="ln"></span><p><span class="para-num">[1]</span> Fifty illegal iguanas were seized by government officials yesterday and held in custody, destined for deportation. Agriculture, Fisheries and Conservation Department officers raided a pet shop in Mongkok and found the unlicensed iguanas in reptile boxes, as well as a Eurasian hobby, all ready to be sold to prospective animal-lovers.</p>
+    </div>
+    <br>
+    <p><span class="para-num">[2]</span> None of the animals was injured during the raid, but as <strong>they</strong> were endangered species, the shop was required to apply for a licence before it was allowed to sell them. The shop was also found to sell frogs, tortoises and chinchillas.</p>
+    <br>
+    <p><span class="para-num">[3]</span> 'Each lizard may fetch a selling price of $500 and the Eurasian hobby has a market price of $2,000,' said Kennith Law, the Department's Conservation Officer. 'There is a ready market for <strong>these</strong> rare animals to be kept as pets.'</p>
+    <br>
+    <p><span class="para-num">[4]</span> Baby lizards have been popular exotic pets in Hong Kong for many years and thousands of such animals have been imported legally. The greenish-grey iguanas, each about 18 centimetres long, will be cared for by the department until the case is closed.</p>
+    <br>
+    <p><span class="para-num">[5]</span> The hobby, <strong>which</strong> is actually a fairly small, swift falcon with long, narrow wings, is a bird of prey and commonly kept as a hunting bird. Animal-lovers must obtain a licence to keep Eurasian hobbies even in America. In Hong Kong, <strong>it</strong> is not easy to apply for a licence to keep <strong>it</strong> as a pet. The hobby has now been sent to Kadoorie Farm.</p>
+    <br>
+    <p><span class="para-num">[6]</span> 'These reptiles will be given to overseas breeding centres,' Mr Law said. 'Iguanas are vegetarian lizards, inhabiting Central and South America, normally in jungles or in trees. These lizards are fond of green beans, so it is not difficult to keep and breed them. They can grow up to two metres long and live for 15 years.'</p>
+    <br>
+    <p><span class="para-num">[7]</span> 'We'll consider releasing the falcon into the wild if <strong>its</strong> health is all right after being examined by vets,' Mr Law said. 'We are still investigating this case and prosecutions will be initiated against the shop-owner or other offenders if there is sufficient evidence.'</p>
+    <br>
+    <p><span class="para-num">[8]</span> The shop-owner, whose identity has been withheld, may be charged under the Protection of Endangered Species of Animals and Plants Ordinance, which states that <strong>it</strong> is illegal to import or possess endangered species without a valid AFCD permit or licence.</p>
+    <br>
+    <p><span class="para-num">[9]</span> In general, the trade in highly endangered species is prohibited in Hong Kong, and anyone who violates the requirements of the ordinance will be prosecuted. Convicted offenders are liable to a maximum fine of HK$5 million and two years' imprisonment. During the past twelve months, 12 entry permits for iguanas have been issued and a total of 1,600 lizards legally imported.</p>
+  </div>
+</div>
+
+<!-- §3 VOCAB FINDING (Part A) -->
+<div class="sec">
+  <div class="sh"><span class="sn">§3</span><span class="st">Exercise A — Vocabulary Finding</span></div>
+  <p style="font-size:0.87rem;color:var(--mid);margin-bottom:1.2rem;font-style:italic;">Find a word from the passage that matches each definition. Pay attention to the paragraph range given — the word appears only in those paragraphs.</p>
+
+  <!-- Paras 1-3 -->
+  <div class="qb" data-qid="va1">
+    <div class="qt">Question 1 · Paragraphs 1–3</div>
+    <div class="qs">Possible; likely to be; expected to be</div>
+    <div class="tir">
+      <input type="text" id="va1-in" placeholder="find the word in the passage…">
+      <button class="chk" onclick="chkW('va1',['prospective'])">Check</button>
+    </div>
+    <div class="fb" id="fb-va1"></div>
+  </div>
+
+  <div class="qb" data-qid="va2">
+    <div class="qt">Question 2 · Paragraphs 1–3</div>
+    <div class="qs">Sudden surprise attack or visit (by officials)</div>
+    <div class="tir">
+      <input type="text" id="va2-in" placeholder="find the word…">
+      <button class="chk" onclick="chkW('va2',['raid'])">Check</button>
+    </div>
+    <div class="fb" id="fb-va2"></div>
+  </div>
+
+  <div class="qb" data-qid="va3">
+    <div class="qt">Question 3 · Paragraphs 1–3</div>
+    <div class="qs">Be sold (for a price)</div>
+    <div class="tir">
+      <input type="text" id="va3-in" placeholder="find the word…">
+      <button class="chk" onclick="chkW('va3',['fetch'])">Check</button>
+    </div>
+    <div class="fb" id="fb-va3"></div>
+  </div>
+
+  <div class="qb" data-qid="va4">
+    <div class="qt">Question 4 · Paragraphs 4–6</div>
+    <div class="qs">Not native; unusual or attractive (from another country)</div>
+    <div class="tir">
+      <input type="text" id="va4-in" placeholder="find the word…">
+      <button class="chk" onclick="chkW('va4',['exotic'])">Check</button>
+    </div>
+    <div class="fb" id="fb-va4"></div>
+  </div>
+
+  <div class="qb" data-qid="va5">
+    <div class="qt">Question 5 · Paragraphs 4–6</div>
+    <div class="qs">Fast-moving</div>
+    <div class="tir">
+      <input type="text" id="va5-in" placeholder="find the word…">
+      <button class="chk" onclick="chkW('va5',['swift'])">Check</button>
+    </div>
+    <div class="fb" id="fb-va5"></div>
+  </div>
+
+  <div class="qb" data-qid="va6">
+    <div class="qt">Question 6 · Paragraphs 4–6</div>
+    <div class="qs">Reproduce; keep and produce young</div>
+    <div class="tir">
+      <input type="text" id="va6-in" placeholder="find the word…">
+      <button class="chk" onclick="chkW('va6',['breed'])">Check</button>
+    </div>
+    <div class="fb" id="fb-va6"></div>
+  </div>
+
+  <div class="qb" data-qid="va7">
+    <div class="qt">Question 7 · Paragraphs 7–9</div>
+    <div class="qs">Started (formal/legal context)</div>
+    <div class="tir">
+      <input type="text" id="va7-in" placeholder="find the word…">
+      <button class="chk" onclick="chkW('va7',['initiated'])">Check</button>
+    </div>
+    <div class="fb" id="fb-va7"></div>
+  </div>
+
+  <div class="qb" data-qid="va8">
+    <div class="qt">Question 8 · Paragraphs 7–9</div>
+    <div class="qs">Not given; kept back (e.g. a name)</div>
+    <div class="tir">
+      <input type="text" id="va8-in" placeholder="find the word…">
+      <button class="chk" onclick="chkW('va8',['withheld'])">Check</button>
+    </div>
+    <div class="fb" id="fb-va8"></div>
+  </div>
+
+  <div class="qb" data-qid="va9">
+    <div class="qt">Question 9 · Paragraphs 7–9</div>
+    <div class="qs">Not allowed</div>
+    <div class="tir">
+      <input type="text" id="va9-in" placeholder="find the word…">
+      <button class="chk" onclick="chkW('va9',['prohibited'])">Check</button>
+    </div>
+    <div class="fb" id="fb-va9"></div>
+  </div>
+</div>
+
+<!-- §4 VOCAB IN CONTEXT (Part C) -->
+<div class="sec">
+  <div class="sh"><span class="sn">§4</span><span class="st">Exercise B — Vocabulary in Context</span></div>
+  <p style="font-size:0.87rem;color:var(--mid);margin-bottom:1.2rem;font-style:italic;">Look at the dictionary entries. Which meaning matches the word as used in the passage? Write the number.</p>
+
+  <div class="qb" data-qid="vc1">
+    <div class="qt">Question 10 — "up to" (paragraph 6)</div>
+    <div class="qs"><strong>Dictionary entries for <em>up to</em> (prep):</strong><br>
+      1 — busy with; engaged in (sth bad/illegal)<br>
+      2 — capable of<br>
+      3 — as many/much/long/far as<br>
+      4 — required; the duty of someone<br>
+      5 — towards<br>
+      6 — up to date; modern
+    </div>
+    <div class="qs" style="margin-top:0.5rem"><em>Passage context:</em> "They can grow <strong>up to</strong> two metres long and live for 15 years."</div>
+    <div class="tir">
+      <input type="text" id="vc1-in" placeholder="Enter the number (1–6)…">
+      <button class="chk" onclick="chkW('vc1',['3'])">Check</button>
+    </div>
+    <div class="fb" id="fb-vc1"></div>
+  </div>
+
+  <div class="qb" data-qid="vc2">
+    <div class="qt">Question 11 — "all right" (paragraph 7)</div>
+    <div class="qs"><strong>Dictionary entries for <em>all right</em> (adj):</strong><br>
+      1 — all correct<br>
+      2 — average; mediocre<br>
+      3 — uninjured and safe<br>
+      4 — used to show agreement or approval<br>
+      5 — in a good condition; healthy or well<br>
+      6 — satisfactory
+    </div>
+    <div class="qs" style="margin-top:0.5rem"><em>Passage context:</em> "We'll consider releasing the falcon into the wild if its health is <strong>all right</strong> after being examined by vets."</div>
+    <div class="tir">
+      <input type="text" id="vc2-in" placeholder="Enter the number (1–6)…">
+      <button class="chk" onclick="chkW('vc2',['5'])">Check</button>
+    </div>
+    <div class="fb" id="fb-vc2"></div>
+  </div>
+</div>
+
+<!-- §5 COMPREHENSION Qs (Part D) -->
+<div class="sec">
+  <div class="sh"><span class="sn">§5</span><span class="st">Exercise C — Comprehension Questions</span></div>
+  <p style="font-size:0.87rem;color:var(--mid);margin-bottom:1.2rem;font-style:italic;">Answer in complete sentences. Locate the relevant paragraph for each question before writing.</p>
+
+  <div class="qb" data-qid="cq1">
+    <div class="qt">Question 12 · Para 2</div>
+    <div class="qs">According to paragraph 2, what does a pet shop need before it can sell endangered species?</div>
+    <div class="tir">
+      <textarea id="cq1-in" placeholder="Write your complete-sentence answer…"></textarea>
+      <button class="chk" onclick="chkComp('cq1',['licence','apply'])">Check</button>
+    </div>
+    <div class="fb" id="fb-cq1"></div>
+  </div>
+
+  <div class="qb" data-qid="cq2">
+    <div class="qt">Question 13 · Para 2</div>
+    <div class="qs">What animals did the shop that was raided sell?</div>
+    <div class="tir">
+      <textarea id="cq2-in" placeholder="Write your complete-sentence answer…"></textarea>
+      <button class="chk" onclick="chkComp('cq2',['iguana','eagle','frog','tortoise','chinchilla'])">Check</button>
+    </div>
+    <div class="fb" id="fb-cq2"></div>
+  </div>
+
+  <div class="qb" data-qid="cq3">
+    <div class="qt">Question 14 · Para 4</div>
+    <div class="qs">Which department is looking after the illegal iguanas at the moment?</div>
+    <div class="tir">
+      <textarea id="cq3-in" placeholder="Write your complete-sentence answer…"></textarea>
+      <button class="chk" onclick="chkComp('cq3',['agriculture','fisheries','conservation','afcd','department'])">Check</button>
+    </div>
+    <div class="fb" id="fb-cq3"></div>
+  </div>
+
+  <div class="qb" data-qid="cq4">
+    <div class="qt">Question 15 · Para 6</div>
+    <div class="qs">These illegal iguanas are destined for deportation. Where will they be sent?</div>
+    <div class="tir">
+      <textarea id="cq4-in" placeholder="Write your complete-sentence answer…"></textarea>
+      <button class="chk" onclick="chkComp('cq4',['overseas','breeding','centre'])">Check</button>
+    </div>
+    <div class="fb" id="fb-cq4"></div>
+  </div>
+
+  <div class="qb" data-qid="cq5">
+    <div class="qt">Question 16 · Para 7</div>
+    <div class="qs">What is the final destiny for the Eurasian hobby if it is found to be healthy?</div>
+    <div class="tir">
+      <textarea id="cq5-in" placeholder="Write your complete-sentence answer…"></textarea>
+      <button class="chk" onclick="chkComp('cq5',['wild','release','released'])">Check</button>
+    </div>
+    <div class="fb" id="fb-cq5"></div>
+  </div>
+
+  <div class="qb" data-qid="cq6">
+    <div class="qt">Question 17 · Para 7</div>
+    <div class="qs">What will happen to the shop owner if enough evidence has been gathered?</div>
+    <div class="tir">
+      <textarea id="cq6-in" placeholder="Write your complete-sentence answer…"></textarea>
+      <button class="chk" onclick="chkComp('cq6',['prosecut','charge','charged','court'])">Check</button>
+    </div>
+    <div class="fb" id="fb-cq6"></div>
+  </div>
+
+  <div class="qb" data-qid="cq7">
+    <div class="qt">Question 18 · Para 9</div>
+    <div class="qs">What is the maximum penalty for those breaking the requirements of the Protection of Endangered Species Ordinance?</div>
+    <div class="tir">
+      <textarea id="cq7-in" placeholder="Write your complete-sentence answer…"></textarea>
+      <button class="chk" onclick="chkComp('cq7',['5 million','two years','imprisonment','prison'])">Check</button>
+    </div>
+    <div class="fb" id="fb-cq7"></div>
+  </div>
+</div>
+
+<!-- §6 TRUE/FALSE/NOT GIVEN -->
+<div class="sec">
+  <div class="sh"><span class="sn">§6</span><span class="st">Exercise D — True / False / Not Given</span></div>
+  <p style="font-size:0.87rem;color:var(--mid);margin-bottom:1.2rem;font-style:italic;">Decide whether each statement is True (T), False (F), or Not Given (NG) based on the passage. "Not Given" means the passage does not give enough information to decide — even if the statement seems logically reasonable.</p>
+
+  <div class="qb" data-qid="tf1">
+    <div class="qt">Question 19</div>
+    <div class="qs">The Eurasian hobby was found in the same raid as the iguanas.</div>
+    <div class="tfng-row">
+      <button class="tfng-btn" onclick="tfng(this,'tf1','T')">True</button>
+      <button class="tfng-btn" onclick="tfng(this,'tf1','F')">False</button>
+      <button class="tfng-btn" onclick="tfng(this,'tf1','NG')">Not Given</button>
+    </div>
+    <div class="fb" id="fb-tf1"></div>
+  </div>
+
+  <div class="qb" data-qid="tf2">
+    <div class="qt">Question 20</div>
+    <div class="qs">The iguanas had been imported from Central and South America.</div>
+    <div class="tfng-row">
+      <button class="tfng-btn" onclick="tfng(this,'tf2','F')">True</button>
+      <button class="tfng-btn" onclick="tfng(this,'tf2','F')">False</button>
+      <button class="tfng-btn" onclick="tfng(this,'tf2','NG')">Not Given</button>
+    </div>
+    <div class="fb" id="fb-tf2"></div>
+  </div>
+
+  <div class="qb" data-qid="tf3">
+    <div class="qt">Question 21</div>
+    <div class="qs">Iguanas are difficult to feed because they have very specific dietary needs.</div>
+    <div class="tfng-row">
+      <button class="tfng-btn" onclick="tfng(this,'tf3','T')">True</button>
+      <button class="tfng-btn" onclick="tfng(this,'tf3','F')">False</button>
+      <button class="tfng-btn" onclick="tfng(this,'tf3','NG')">Not Given</button>
+    </div>
+    <div class="fb" id="fb-tf3"></div>
+  </div>
+
+  <div class="qb" data-qid="tf4">
+    <div class="qt">Question 22</div>
+    <div class="qs">Eurasian hobbies are illegal to keep as pets in America.</div>
+    <div class="tfng-row">
+      <button class="tfng-btn" onclick="tfng(this,'tf4','T')">True</button>
+      <button class="tfng-btn" onclick="tfng(this,'tf4','F')">False</button>
+      <button class="tfng-btn" onclick="tfng(this,'tf4','NG')">Not Given</button>
+    </div>
+    <div class="fb" id="fb-tf4"></div>
+  </div>
+
+  <div class="qb" data-qid="tf5">
+    <div class="qt">Question 23</div>
+    <div class="qs">The shop-owner has been arrested and is currently in custody.</div>
+    <div class="tfng-row">
+      <button class="tfng-btn" onclick="tfng(this,'tf5','T')">True</button>
+      <button class="tfng-btn" onclick="tfng(this,'tf5','F')">False</button>
+      <button class="tfng-btn" onclick="tfng(this,'tf5','NG')">Not Given</button>
+    </div>
+    <div class="fb" id="fb-tf5"></div>
+  </div>
+</div>
+
+<!-- §7 PREPOSITION CLOZE (Part F) -->
+<div class="sec">
+  <div class="sh"><span class="sn">§7</span><span class="st">Exercise E — Preposition Cloze</span></div>
+  <p style="font-size:0.87rem;color:var(--mid);margin-bottom:1.2rem;font-style:italic;">Fill in each blank with the correct preposition. These are mostly fixed collocations — learn them as phrases.</p>
+
+  <div class="sum-box">
+    <p class="cloze-p">
+      The iguanas that were seized <sup class="cnum">1</sup><input class="ci" id="pc1" placeholder="prep"> the officials 
+      <sup class="cnum">2</sup><input class="ci" id="pc2" placeholder="prep"> the Agriculture, Fisheries and Conservation Department will be taken care 
+      <sup class="cnum">3</sup><input class="ci" id="pc3" placeholder="prep"> by the department while the investigation is going on.
+    </p>
+    <br>
+    <p class="cloze-p">
+      These endangered species are protected <sup class="cnum">4</sup><input class="ci" id="pc4" placeholder="prep"> law, so pet shops must apply 
+      <sup class="cnum">5</sup><input class="ci" id="pc5" placeholder="prep"> a licence before they are allowed to sell them 
+      <sup class="cnum">6</sup><input class="ci" id="pc6" placeholder="prep"> pet-lovers.
+    </p>
+    <br>
+    <p class="cloze-p">
+      Shop owners may be accused <sup class="cnum">7</sup><input class="ci" id="pc7" placeholder="prep"> selling endangered species 
+      <sup class="cnum">8</sup><input class="ci" id="pc8" placeholder="prep"> obtaining a licence. The maximum penalty 
+      <sup class="cnum">9</sup><input class="ci" id="pc9" placeholder="prep"> this offence will be two years in jail.
+    </p>
+  </div>
+
+  <div class="sub-row">
+    <button class="sub-btn" id="sub-prep" onclick="checkPrep()">Check Prepositions</button>
+    <button class="rst-btn" onclick="resetPrep()">Try Again</button>
+  </div>
+  <div class="res-box" id="res-prep"></div>
+</div>
+
+<!-- §8 SUMMARY CLOZE -->
+<div class="sec">
+  <div class="sh"><span class="sn">§8</span><span class="st">Exercise F — Summary Cloze</span></div>
+  <p style="font-size:0.87rem;color:var(--mid);margin-bottom:1.2rem;font-style:italic;">Complete the summary below using information from the passage. Use your own words where possible — do not copy entire phrases from the passage. Each blank accepts a word or short phrase.</p>
+
+  <div class="sum-box">
+    <p class="cloze-p">
+      Government officials from the AFCD conducted a surprise
+      <sup class="cnum">1</sup><input class="ci" id="sc1" placeholder="…" style="width:110px"> on a pet shop in Mongkok, during which fifty 
+      <sup class="cnum">2</sup><input class="ci" id="sc2" placeholder="…" style="width:110px"> iguanas and a Eurasian hobby were 
+      <sup class="cnum">3</sup><input class="ci" id="sc3" placeholder="…" style="width:110px">.
+    </p>
+    <br>
+    <p class="cloze-p">
+      The iguanas, which are 
+      <sup class="cnum">4</sup><input class="ci" id="sc4" placeholder="…" style="width:130px"> lizards originally from Central and South America, will be transferred 
+      <sup class="cnum">5</sup><input class="ci" id="sc5" placeholder="…" style="width:140px">. The Eurasian hobby, a fast-moving 
+      <sup class="cnum">6</sup><input class="ci" id="sc6" placeholder="…" style="width:110px">, may be set free in the wild once declared 
+      <sup class="cnum">7</sup><input class="ci" id="sc7" placeholder="…" style="width:110px">.
+    </p>
+    <br>
+    <p class="cloze-p">
+      The shop-owner, whose name has not been 
+      <sup class="cnum">8</sup><input class="ci" id="sc8" placeholder="…" style="width:130px">, may be prosecuted under Hong Kong law. The sale of 
+      <sup class="cnum">9</sup><input class="ci" id="sc9" placeholder="…" style="width:160px"> is strictly prohibited, and convicted offenders face up to two years in 
+      <sup class="cnum">10</sup><input class="ci" id="sc10" placeholder="…" style="width:110px"> and a fine of HK$5 million.
+    </p>
+  </div>
+
+  <div class="sub-row">
+    <button class="sub-btn" id="sub-sum" onclick="checkSum()">Check Summary</button>
+    <button class="rst-btn" onclick="resetSum()">Try Again</button>
+  </div>
+  <div class="res-box" id="res-sum"></div>
+</div>
+
+<!-- §9 REFERENCING -->
+<div class="sec">
+  <div class="sh"><span class="sn">§9</span><span class="st">Exercise G — Referencing</span></div>
+  <p style="font-size:0.87rem;color:var(--mid);margin-bottom:1.2rem;font-style:italic;">The bolded pronouns in the passage above are underlined for this exercise. State what each one refers to. Write only the referent — not a full sentence, not "it/they refers to…". Match the grammatical form of the pronoun exactly.</p>
+
+  <div class="qb" data-qid="ref1">
+    <div class="qt">Question 33 · they (paragraph 2)</div>
+    <div class="qs">State what <strong>they</strong> refers to in paragraph 2.</div>
+    <div class="tir">
+      <input type="text" id="ref1-in" placeholder="Write the referent only…">
+      <button class="chk" onclick="chkRef('ref1', ['the animals','the iguanas and the eurasian hobby','the iguanas','the animals seized'])">Check</button>
+    </div>
+    <div class="fb" id="fb-ref1"></div>
+  </div>
+
+  <div class="qb" data-qid="ref2">
+    <div class="qt">Question 34 · these (paragraph 3)</div>
+    <div class="qs">State what <strong>these</strong> refers to in paragraph 3.</div>
+    <div class="tir">
+      <input type="text" id="ref2-in" placeholder="Write the referent only…">
+      <button class="chk" onclick="chkRef('ref2', ['the rare animals','the lizard and the eurasian hobby','the lizard and eurasian hobby','the iguanas and the eurasian hobby','rare animals'])">Check</button>
+    </div>
+    <div class="fb" id="fb-ref2"></div>
+  </div>
+
+  <div class="qb" data-qid="ref3">
+    <div class="qt">Question 35 · which (paragraph 5)</div>
+    <div class="qs">State what <strong>which</strong> refers to in paragraph 5.</div>
+    <div class="tir">
+      <input type="text" id="ref3-in" placeholder="Write the referent only…">
+      <button class="chk" onclick="chkRef('ref3', ['the hobby','the eurasian hobby','the falcon'])">Check</button>
+    </div>
+    <div class="fb" id="fb-ref3"></div>
+  </div>
+
+  <div class="qb" data-qid="ref4">
+    <div class="qt">Question 36 · it (paragraph 5)</div>
+    <div class="qs">State what <strong>it</strong> refers to in paragraph 5. (The second <em>it</em> — "keep <em>it</em> as a pet.")</div>
+    <div class="tir">
+      <input type="text" id="ref4-in" placeholder="Write the referent only…">
+      <button class="chk" onclick="chkRef('ref4', ['the hobby','the eurasian hobby','a eurasian hobby','the falcon'])">Check</button>
+    </div>
+    <div class="fb" id="fb-ref4"></div>
+  </div>
+
+  <div class="qb" data-qid="ref5">
+    <div class="qt">Question 37 · its (paragraph 7)</div>
+    <div class="qs">State what <strong>its</strong> refers to in paragraph 7.</div>
+    <div class="tir">
+      <input type="text" id="ref5-in" placeholder="Write the referent only…">
+      <button class="chk" onclick="chkRef('ref5', ["the falcon's","the hobby's","the eurasian hobby's","falcon's","hobby's"])">Check</button>
+    </div>
+    <div class="fb" id="fb-ref5"></div>
+  </div>
+
+  <div class="qb" data-qid="ref6">
+    <div class="qt">Question 38 · it (paragraph 8)</div>
+    <div class="qs">State what <strong>it</strong> refers to in paragraph 8. ("…which states that <em>it</em> is illegal to import or possess…")</div>
+    <div class="tir">
+      <input type="text" id="ref6-in" placeholder="Write the referent only…">
+      <button class="chk" onclick="chkRef('ref6', ['importing or possessing endangered species without a valid afcd permit or licence','importing or possessing endangered species without a valid afcd permit or license','to import or possess endangered species without a valid afcd permit or licence','to import or possess endangered species without a valid afcd permit or license','importing or possessing endangered species without a licence','importing or possessing endangered species without a permit'])">Check</button>
+    </div>
+    <div class="fb" id="fb-ref6"></div>
+  </div>
+</div>
+
+
+</main>
+<footer>Marymount Secondary School · S3 ELAN Final Exam Preparation · Reading Comprehension</footer>
+
+<script>
+let answered = {};
+const TOTAL = 9+2+7+5+9+10+6; // vocab + dict + comp + tfng + prep + summary + referencing
+
+function upd(){
+  const d=Object.keys(answered).length;
+  document.getElementById('bc').textContent=`${d} / ${TOTAL} answered`;
+  document.getElementById('bf').style.width=(d/TOTAL*100)+'%';
+}
+function mark(id){if(!answered[id]){answered[id]=true;upd();}}
+function norm(s){return s.trim().toLowerCase().replace(/['']/g,"'").replace(/[.?!]$/,'');}
+
+// WORD-FINDING: exact match
+function chkW(qid, accepted){
+  const inp=document.getElementById(qid+'-in');
+  const fb=document.getElementById('fb-'+qid);
+  const val=norm(inp.value);
+  const ok=accepted.map(a=>a.toLowerCase()).includes(val);
+  inp.disabled=true;
+  inp.closest('.qb').querySelector('.chk').disabled=true;
+  if(ok){
+    inp.classList.add('correct');fb.className='fb show correct';
+    fb.textContent='✓ Correct! The word is "'+accepted[0]+'".'
+  } else {
+    inp.classList.add('wrong');fb.className='fb show wrong';
+    fb.innerHTML='✗ Not quite. The answer is: <em>'+accepted[0]+'</em>. Re-read the indicated paragraphs carefully.';
+  }
+  mark(qid);
+}
+
+// COMPREHENSION: keyword presence check
+const COMP_FEEDBACK = {
+  cq1: 'Model answer: "The pet shop needs to apply for a licence before it is allowed to sell endangered species."',
+  cq2: 'Model answer: "The shop sold iguanas, a Eurasian hobby, frogs, tortoises, and chinchillas."',
+  cq3: 'Model answer: "The Agriculture, Fisheries and Conservation Department (AFCD) is looking after the illegal iguanas at the moment."',
+  cq4: 'Model answer: "They will be sent to overseas breeding centres."',
+  cq5: 'Model answer: "It will be released into the wild." (Para 7)',
+  cq6: 'Model answer: "The shop owner will be prosecuted / charged under the Protection of Endangered Species of Animals and Plants Ordinance."',
+  cq7: 'Model answer: "The maximum penalty is a fine of HK$5 million and two years\' imprisonment."'
+};
+
+function chkComp(qid, keywords){
+  const inp=document.getElementById(qid+'-in');
+  const fb=document.getElementById('fb-'+qid);
+  const val=inp.value.toLowerCase();
+  // must contain keywords AND be a sentence (>8 chars) AND not start with "because"
+  const hasKw=keywords.some(k=>val.includes(k));
+  const isFullSentence=val.trim().length>8;
+  const okStart=!val.trim().startsWith('because');
+  inp.disabled=true;
+  inp.closest('.qb').querySelector('.chk').disabled=true;
+  if(hasKw&&isFullSentence){
+    inp.classList.add('correct');fb.className='fb show correct';
+    fb.innerHTML='✓ Good — key information present. ' + (okStart?'':'<br><em>Tip: Avoid starting answers with "Because" unless the question asks "Why?"</em>');
+  } else {
+    inp.classList.add('wrong');fb.className='fb show wrong';
+    fb.innerHTML='✗ Missing key information or not a full sentence.<br>'+COMP_FEEDBACK[qid];
+  }
+  mark(qid);
+}
+
+// TRUE/FALSE/NOT GIVEN
+const TFNG = {
+  tf1:{ans:'T',fb:{T:'✓ True — Paragraph 1 states that both the iguanas AND a Eurasian hobby were found in the same raid on the Mongkok pet shop.',F:'❌ The passage says the Eurasian hobby was found in the same shop and the same raid. See paragraph 1.',NG:'❌ The passage clearly confirms this — it\'s not "Not Given".',}},
+  tf2:{ans:'NG',fb:{T:'❌ The passage says iguanas inhabit Central and South America, but it does NOT say these particular iguanas were imported from there. This is Not Given.',F:'❌ The passage doesn\'t say this is false either.',NG:'✓ Not Given — the passage tells us iguanas live in Central and South America, but doesn\'t tell us where these specific seized iguanas came from.'}},
+  tf3:{ans:'F',fb:{T:'❌ The passage says iguanas "are fond of green beans, so it is not difficult to keep and breed them." The opposite is true.',F:'✓ False — paragraph 6 explicitly says it is NOT difficult to keep and breed them, since they like green beans.',NG:'❌ The passage does address this — it says keeping them is not difficult.'}},
+  tf4:{ans:'F',fb:{T:'❌ The passage says animal-lovers "must obtain a licence" to keep Eurasian hobbies in America — requiring a licence is not the same as something being illegal.',F:'✓ False — in America you need a licence but it is not illegal. The passage says it is not easy to get a licence in Hong Kong, implying a stricter situation than America.',NG:'❌ The passage does address America — re-read paragraph 5.'}},
+  tf5:{ans:'NG',fb:{T:'❌ The passage says the shop-owner "may be charged" and their identity is withheld — it does not say they have been arrested.',F:'❌ The passage does not say they have not been arrested either.',NG:'✓ Not Given — the passage only says the shop-owner "may be charged" and their identity is withheld. Whether they have been arrested is not stated.'}}
+};
+
+function tfng(btn,qid,chosen){
+  const block=btn.closest('.qb');
+  block.querySelectorAll('.tfng-btn').forEach(b=>b.disabled=true);
+  const fb=document.getElementById('fb-'+qid);
+  const d=TFNG[qid];
+  if(chosen===d.ans){btn.classList.add('correct');fb.className='fb show correct';}
+  else{
+    btn.classList.add('wrong');fb.className='fb show wrong';
+    block.querySelectorAll('.tfng-btn').forEach(b=>{
+      if(b.textContent.trim().replace('True','T').replace('False','F').replace('Not Given','NG')===d.ans) b.classList.add('reveal');
+    });
+  }
+  fb.innerHTML=d.fb[chosen]||d.fb[d.ans];
+  mark(qid);
+}
+
+// PREPOSITION CLOZE
+const PREP_ANS = {
+  pc1:['from','by'],
+  pc2:['from','of'],
+  pc3:['of'],
+  pc4:['by'],
+  pc5:['for'],
+  pc6:['to'],
+  pc7:['of'],
+  pc8:['without'],
+  pc9:['for']
+};
+const PREP_FB = {
+  pc1:'<em>from</em> (or <em>by</em>) — "seized from/by the officials"',
+  pc2:'<em>from</em> (or <em>of</em>) — "officials from/of the Department"',
+  pc3:'<em>of</em> — "taken care of" is a fixed phrase',
+  pc4:'<em>by</em> — "protected by law"',
+  pc5:'<em>for</em> — "apply for a licence"',
+  pc6:'<em>to</em> — "sell [them] to pet-lovers"',
+  pc7:'<em>of</em> — "accused of [doing sth]"',
+  pc8:'<em>without</em> — "without obtaining a licence"',
+  pc9:'<em>for</em> — "penalty for this offence"'
+};
+
+function checkPrep(){
+  let ok=0,tot=Object.keys(PREP_ANS).length;
+  for(const [id,acc] of Object.entries(PREP_ANS)){
+    const inp=document.getElementById(id);
+    if(!inp) continue;
+    const v=norm(inp.value);
+    inp.disabled=true;
+    const good=acc.includes(v);
+    inp.classList.remove('correct','wrong');inp.classList.add(good?'correct':'wrong');
+    if(good) ok++;
+    mark('prep_'+id);
+  }
+  document.getElementById('sub-prep').disabled=true;
+  const box=document.getElementById('res-prep');
+  box.className='res-box show';
+  let html=`<div class="bsc">${ok} / ${tot}</div><p>`;
+  for(const [id,acc] of Object.entries(PREP_ANS)){
+    const inp=document.getElementById(id);
+    const n=id.replace('pc','');
+    if(inp&&!inp.classList.contains('correct')) html+=`<strong>(${n})</strong> ${PREP_FB[id]}<br>`;
+  }
+  if(ok===tot) html+='🎉 All prepositions correct!';
+  html+='</p>';
+  box.innerHTML=html;
+}
+
+function resetPrep(){
+  for(const id of Object.keys(PREP_ANS)){
+    const inp=document.getElementById(id);
+    if(!inp) continue;
+    inp.value='';inp.disabled=false;inp.classList.remove('correct','wrong');
+    delete answered['prep_'+id];
+  }
+  document.getElementById('sub-prep').disabled=false;
+  document.getElementById('res-prep').className='res-box';
+  upd();
+}
+
+// SUMMARY CLOZE
+const SUM_ANS = {
+  sc1:['inspection','raid','check','visit'],
+  sc2:['illegal','unlicensed'],
+  sc3:['seized','confiscated','taken','found'],
+  sc4:['vegetarian'],
+  sc5:['to overseas breeding centres','overseas','to breeding centres'],
+  sc6:['falcon','bird of prey','bird','hunting bird'],
+  sc7:['healthy','fit','in good health','well','all right'],
+  sc8:['released','disclosed','revealed','withheld'],
+  sc9:['endangered species','endangered animals'],
+  sc10:['jail','prison','imprisonment']
+};
+const SUM_FB = {
+  sc1:'<em>inspection / raid</em>',
+  sc2:'<em>illegal / unlicensed</em>',
+  sc3:'<em>seized / confiscated</em>',
+  sc4:'<em>vegetarian</em> (paragraph 6)',
+  sc5:'<em>to overseas breeding centres</em> (paragraph 6)',
+  sc6:'<em>falcon</em> or <em>bird of prey</em> (paragraph 5)',
+  sc7:'<em>healthy / fit / in good health</em> (paragraph 7)',
+  sc8:'<em>released / disclosed</em> — note the summary says "has not been released/disclosed" to match the passage\'s "has been withheld"',
+  sc9:'<em>endangered species</em> (paragraph 9)',
+  sc10:'<em>jail / prison / imprisonment</em>'
+};
+
+function checkSum(){
+  let ok=0,tot=Object.keys(SUM_ANS).length;
+  for(const [id,acc] of Object.entries(SUM_ANS)){
+    const inp=document.getElementById(id);
+    if(!inp) continue;
+    const v=norm(inp.value);
+    inp.disabled=true;
+    const good=acc.some(a=>v===norm(a)||v.includes(norm(a)));
+    inp.classList.remove('correct','wrong');inp.classList.add(good?'correct':'wrong');
+    if(good) ok++;
+    mark('sum_'+id);
+  }
+  document.getElementById('sub-sum').disabled=true;
+  const box=document.getElementById('res-sum');
+  box.className='res-box show';
+  let html=`<div class="bsc">${ok} / ${tot}</div><p>`;
+  for(const [id,acc] of Object.entries(SUM_ANS)){
+    const inp=document.getElementById(id);
+    const n=id.replace('sc','');
+    if(inp&&!inp.classList.contains('correct')) html+=`<strong>(${n})</strong> ${SUM_FB[id]}<br>`;
+  }
+  if(ok===tot) html+='🎉 Excellent summary — all correct!';
+  html+='</p>';
+  box.innerHTML=html;
+}
+
+function resetSum(){
+  for(const id of Object.keys(SUM_ANS)){
+    const inp=document.getElementById(id);
+    if(!inp) continue;
+    inp.value='';inp.disabled=false;inp.classList.remove('correct','wrong');
+    delete answered['sum_'+id];
+  }
+  document.getElementById('sub-sum').disabled=false;
+  document.getElementById('res-sum').className='res-box';
+  upd();
+}
+
+// REFERENCING: flexible exact-match with boundary guidance
+const REF_MODEL = {
+  ref1: 'the animals',
+  ref2: 'the rare animals <em>(or: the lizard and the Eurasian hobby)</em>',
+  ref3: 'the hobby <em>(or: the Eurasian hobby / the falcon)</em>',
+  ref4: 'the hobby <em>(or: the Eurasian hobby / the falcon)</em>',
+  ref5: "the falcon's",
+  ref6: 'importing or possessing endangered species without a valid AFCD permit or licence'
+};
+const REF_HINTS = {
+  ref1: '<strong>Tip:</strong> <em>they</em> (plural) refers back to the animals seized in the raid — the iguanas and the Eurasian hobby. "The animals" is the cleanest answer; both were mentioned in paragraph 1.',
+  ref2: '<strong>Tip:</strong> <em>these</em> (plural demonstrative) points back to the specific animals just named — the lizard (iguana) priced at $500 and the Eurasian hobby at $2,000. "The rare animals" works as a summary noun phrase; so does "the lizard and the Eurasian hobby".',
+  ref3: '<strong>Tip:</strong> <em>which</em> introduces a non-defining relative clause modifying the noun just before it — "the hobby". Include the article: "the hobby" or "the Eurasian hobby".',
+  ref4: '<strong>Tip:</strong> The second <em>it</em> in paragraph 5 — "keep <em>it</em> as a pet" — refers to the bird being discussed: the hobby/Eurasian hobby (singular). Note: the first "it" in "it is not easy" is a dummy subject, not a referencing pronoun.',
+  ref5: '<strong>Tip:</strong> <em>its</em> is a possessive pronoun (singular). The referent must also be possessive: <strong>the falcon\'s</strong> (or the hobby\'s). The possessive form is required — writing "the falcon" alone is not the possessive.',
+  ref6: '<strong>Tip:</strong> This <em>it</em> is the subject of a cleft-like structure — "it is illegal to import or possess…". The full referent is the action: <em>importing or possessing endangered species without a valid AFCD permit or licence</em>.'
+};
+
+function chkRef(qid, accepted) {
+  const inp = document.getElementById(qid+'-in');
+  const fb = document.getElementById('fb-'+qid);
+  const val = norm(inp.value).replace(/'/g,"'");
+  const ok = accepted.some(a => {
+    const an = norm(a).replace(/'/g,"'");
+    return val === an || val === an.replace(/^\(students\) /,'');
+  });
+  inp.disabled = true;
+  inp.closest('.qb').querySelector('.chk').disabled = true;
+  if(ok) {
+    inp.classList.add('correct'); fb.className = 'fb show correct';
+    fb.innerHTML = '✓ Correct. Model answer: <em>' + REF_MODEL[qid] + '</em>';
+  } else {
+    inp.classList.add('wrong'); fb.className = 'fb show wrong';
+    fb.innerHTML = '✗ Not quite. Model answer: <em>' + REF_MODEL[qid] + '</em><br><br>' + REF_HINTS[qid];
+  }
+  mark(qid);
+}
+
+upd();
+</script>
+</body>
+</html>

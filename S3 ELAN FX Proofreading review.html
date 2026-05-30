@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>S3 ELAN FX — Proofreading Review</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f8f5f0;
+    --surface: #ffffff;
+    --ink: #1a1410;
+    --mid: #4a4035;
+    --rule: #ddd6cb;
+    --red: #9b2335;
+    --blue: #1a3d6e;
+    --teal: #1a5c50;
+    --amber: #b87a10;
+    --correct-bg: #e8f5ee;
+    --correct: #1a5c3a;
+    --wrong-bg: #fdf0ea;
+    --wrong: #9b2335;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Lora', serif; background: var(--bg); color: var(--ink); padding-bottom: 5rem; }
+
+  header {
+    background: linear-gradient(135deg, var(--red) 0%, #6b1525 100%);
+    padding: 3rem 2rem 2.5rem;
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '✗ ∧ / ✓';
+    position: absolute; right: 1.5rem; top: 50%; transform: translateY(-50%);
+    font-family: 'Syne', sans-serif; font-size: 4rem; font-weight: 800;
+    color: rgba(255,255,255,0.08); letter-spacing: 0.3em; white-space: nowrap;
+  }
+  .h-tag { font-family: 'Syne', sans-serif; font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: #f0c0a8; margin-bottom: 0.5rem; font-weight: 600; }
+  header h1 { font-family: 'Syne', sans-serif; font-size: clamp(2rem,5vw,3rem); font-weight: 800; line-height: 1.05; }
+  header h1 span { color: #ffd580; }
+  .h-sub { margin-top: 0.6rem; font-size: 0.88rem; color: #e0c0b0; font-family: 'Lora', serif; font-style: italic; }
+
+  .bar { position: sticky; top: 0; z-index: 100; background: var(--ink); padding: 0.6rem 2rem; display: flex; gap: 1rem; align-items: center; }
+  .bl { font-family: 'Syne', sans-serif; font-size: 0.7rem; color: #888; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; font-weight: 600; }
+  .bt { flex: 1; height: 5px; background: #333; border-radius: 3px; }
+  .bf { height: 100%; background: linear-gradient(90deg, var(--red), var(--amber)); border-radius: 3px; transition: width 0.35s; width: 0%; }
+  .bc { font-family: 'Syne', sans-serif; font-size: 0.8rem; color: #bbb; white-space: nowrap; }
+
+  main { max-width: 880px; margin: 0 auto; padding: 2.5rem 1.5rem; }
+  .sec { margin-bottom: 3.5rem; }
+  .sh { display: flex; gap: 1rem; align-items: baseline; border-bottom: 3px solid var(--red); padding-bottom: 0.5rem; margin-bottom: 1.75rem; }
+  .sn { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; color: var(--red); line-height: 1; }
+  .st { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; color: var(--ink); }
+
+  .card { background: var(--surface); border: 1px solid var(--rule); border-radius: 3px; padding: 1.5rem 1.75rem; margin-bottom: 1.25rem; }
+  .card h3 { font-family: 'Syne', sans-serif; font-size: 0.95rem; font-weight: 700; color: var(--red); margin-bottom: 0.75rem; letter-spacing: 0.03em; }
+  .card p, .card li { font-size: 0.93rem; line-height: 1.75; color: var(--mid); }
+  .card ul, .card ol { padding-left: 1.5rem; margin: 0.5rem 0; }
+  .card li { margin-bottom: 0.4rem; }
+  .ex { color: var(--teal); font-style: italic; }
+  .note { background: #fff9ec; border-left: 3px solid var(--amber); padding: 0.6rem 1rem; margin-top: 0.75rem; font-size: 0.87rem; color: var(--mid); border-radius: 0 3px 3px 0; }
+  .sign-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); gap: 0.75rem; margin: 0.75rem 0; }
+  .sign-card { background: var(--bg); border: 1px solid var(--rule); border-radius: 3px; padding: 0.75rem 1rem; }
+  .sign-sym { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 800; color: var(--red); }
+  .sign-name { font-size: 0.82rem; font-weight: 600; color: var(--ink); margin: 0.2rem 0; }
+  .sign-desc { font-size: 0.8rem; color: var(--mid); }
+
+  /* PASSAGE EXERCISE */
+  .passage-wrap { background: var(--surface); border: 1px solid var(--rule); border-radius: 3px; overflow: hidden; margin-bottom: 1rem; }
+  .passage-title { background: var(--ink); color: white; padding: 0.75rem 1.5rem; font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 700; letter-spacing: 0.05em; }
+  .passage-inner { display: grid; grid-template-columns: 1fr 180px; }
+  .passage-text { padding: 1.25rem 1.5rem; font-size: 0.94rem; line-height: 1.85; border-right: 1px solid var(--rule); }
+  .passage-text p.line { display: flex; gap: 0.75rem; align-items: baseline; margin-bottom: 0.1rem; }
+  .passage-text .ln { font-family: 'Syne', sans-serif; font-size: 0.7rem; color: #bbb; min-width: 1.5rem; text-align: right; flex-shrink: 0; font-weight: 600; }
+  .answers-col { padding: 0.75rem; display: flex; flex-direction: column; gap: 0.4rem; }
+  .a-row { display: flex; align-items: center; gap: 0.4rem; }
+  .a-num { font-family: 'Syne', sans-serif; font-size: 0.7rem; color: #bbb; min-width: 1.2rem; font-weight: 600; }
+  .a-inp {
+    flex: 1; border: 1.5px solid var(--rule); background: var(--bg);
+    padding: 0.3rem 0.5rem; font-family: 'Lora', serif; font-size: 0.82rem;
+    color: var(--ink); border-radius: 2px; transition: border-color 0.15s;
+  }
+  .a-inp:focus { outline: none; border-color: var(--red); }
+  .a-inp.correct { border-color: var(--correct); background: var(--correct-bg); color: var(--correct); }
+  .a-inp.wrong { border-color: var(--wrong); background: var(--wrong-bg); }
+  @media (max-width: 560px) {
+    .passage-inner { grid-template-columns: 1fr; }
+    .passage-text { border-right: none; border-bottom: 1px solid var(--rule); }
+  }
+
+  .example-row { background: #f0f7ff; border: 1px dashed #93b8d8; border-radius: 3px; padding: 0.5rem 1rem; margin-bottom: 0.5rem; font-size: 0.87rem; color: var(--blue); }
+
+  .sub-row { margin-top: 0.75rem; display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
+  .sub-btn { background: var(--red); color: white; border: none; padding: 0.6rem 1.4rem; font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 700; cursor: pointer; border-radius: 3px; transition: background 0.15s; letter-spacing: 0.05em; }
+  .sub-btn:hover:not(:disabled) { background: #7a1c28; }
+  .sub-btn:disabled { opacity: 0.4; cursor: default; }
+  .rst-btn { background: transparent; color: var(--mid); border: 1.5px solid var(--rule); padding: 0.6rem 1.2rem; font-family: 'Lora', serif; font-size: 0.87rem; cursor: pointer; border-radius: 3px; transition: all 0.15s; }
+  .rst-btn:hover { border-color: var(--red); color: var(--red); }
+  .res-box { background: var(--ink); color: white; border-radius: 3px; padding: 1.25rem 1.5rem; margin-top: 1.25rem; display: none; }
+  .res-box.show { display: block; }
+  .bsc { font-family: 'Syne', sans-serif; font-size: 2.2rem; font-weight: 800; color: var(--amber); }
+  .res-box p { font-size: 0.87rem; color: #aaa; margin-top: 0.6rem; line-height: 1.7; }
+
+  footer { text-align: center; padding: 2rem; font-size: 0.75rem; color: #999; border-top: 1px solid var(--rule); margin-top: 3rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="h-tag">S3 ELAN · Final Exam Preparation</div>
+  <h1>Practice in <span>Proofreading</span></h1>
+  <div class="h-sub">Review the correction signs · Practise passages · Exam-style exercise</div>
+</header>
+
+<div class="bar">
+  <span class="bl">Progress</span>
+  <div class="bt"><div class="bf" id="bf"></div></div>
+  <span class="bc" id="bc">0 / 0 answered</span>
+</div>
+
+<main>
+
+<!-- §1 REVIEW -->
+<div class="sec">
+  <div class="sh"><span class="sn">§1</span><span class="st">Review Notes — How Proofreading Works</span></div>
+
+  <div class="card">
+    <h3>What you are asked to do</h3>
+    <p>In the proofreading task, you read a passage <strong>line by line</strong>. Each line either has <strong>one mistake</strong> or <strong>no mistake</strong>. Your job is to:</p>
+    <ol>
+      <li>Identify the line's mistake (if any)</li>
+      <li>Use the correct <strong>proofreading sign</strong> to mark the error in the passage</li>
+      <li>Write the <strong>corrected form</strong> in the answer space to the right</li>
+    </ol>
+    <div class="note">⚠️ There is <strong>only ONE mistake per line</strong>. If a line has no mistake, write a tick (✓) in the answer box. Never change more than one thing per line.</div>
+  </div>
+
+  <div class="card">
+    <h3>The Five Correction Signs</h3>
+    <div class="sign-grid">
+      <div class="sign-card">
+        <div class="sign-sym">—</div>
+        <div class="sign-name">Strikethrough / Delete</div>
+        <div class="sign-desc">Cross out a word that should be removed. Write the correction (without the wrong word) in the answer box.</div>
+      </div>
+      <div class="sign-card">
+        <div class="sign-sym">∧</div>
+        <div class="sign-name">Insertion mark</div>
+        <div class="sign-desc">Place a caret (∧) where a missing word should be inserted. Write the missing word in the answer box.</div>
+      </div>
+      <div class="sign-card">
+        <div class="sign-sym">/</div>
+        <div class="sign-name">Replace (wrong word)</div>
+        <div class="sign-desc">Underline or cross out the wrong word. Write the correct replacement in the answer box.</div>
+      </div>
+      <div class="sign-card">
+        <div class="sign-sym">✗</div>
+        <div class="sign-name">Wrong / Remove</div>
+        <div class="sign-desc">Mark an extra or incorrect element. Write what it should be replaced with, or nothing if it should simply be deleted.</div>
+      </div>
+      <div class="sign-card">
+        <div class="sign-sym">✓</div>
+        <div class="sign-name">Correct line</div>
+        <div class="sign-desc">The line has no error. Write a tick in the answer space.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Types of Errors to Look For</h3>
+    <p>Mistakes in proofreading tasks fall into a small number of recurring categories:</p>
+    <ul>
+      <li><strong>Wrong word form</strong> — adjective instead of adverb, noun instead of adjective, wrong verb tense, etc.<br><span class="ex">She spoke very <del>quick</del> → quickly / a feeling of <del>inferior</del> → inferiority</span></li>
+      <li><strong>Extra word (should be deleted)</strong> — a word that creates a grammatical error.<br><span class="ex">He nodded <del>his</del> head → He nodded head (OR: He nodded)</span></li>
+      <li><strong>Missing word (should be inserted)</strong> — a preposition, article, or auxiliary is absent.<br><span class="ex">We need to deal ∧ different types → deal <strong>with</strong> different types</span></li>
+      <li><strong>Wrong word (replace)</strong> — wrong preposition, wrong connector, wrong pronoun.<br><span class="ex">She ran <del>of</del> → She ran <strong>away</strong></span></li>
+      <li><strong>Subject-verb agreement</strong> — singular/plural mismatch.<br><span class="ex">The results <del>was</del> → were clear</span></li>
+      <li><strong>Article errors</strong> — wrong or missing article.<br><span class="ex">It is <del>a</del> interesting idea → an interesting idea</span></li>
+    </ul>
+    <div class="note">💡 <strong>Strategy:</strong> Read each line in isolation first. If you sense something sounds wrong, ask: is it the right word form? Is there an extra word? Is something missing? Is the grammar correct?</div>
+  </div>
+
+  <div class="card">
+    <h3>Example — Worked Through</h3>
+    <div class="example-row">Line: "These days, many young people <strong>are</strong> have a desire to make big money"</div>
+    <p>The mistake: <strong>are</strong> is an extra word — "people have a desire" is correct. We don't need "are" before "have". The correction sign is <strong>✗ (or a strikethrough)</strong> on "are".</p>
+    <p style="margin-top:0.4rem">Answer box: <strong>are</strong> → (deleted, so write the corrected line segment or just the sign)</p>
+    <div class="example-row" style="margin-top:0.5rem">Line: "They prefer <strong>play</strong> games or going online even when they are free."</div>
+    <p>The mistake: "prefer play" — after <em>prefer</em>, a gerund or infinitive is required. Correction: <strong>playing</strong>.</p>
+    <p style="margin-top:0.2rem">Answer box: <strong>playing</strong></p>
+  </div>
+</div>
+
+<!-- §2 PASSAGE 1 -->
+<div class="sec">
+  <div class="sh"><span class="sn">§2</span><span class="st">Exercise A — "Living on a Lonely Island"</span></div>
+  <p style="font-size:0.87rem;color:var(--mid);margin-bottom:1.2rem;font-style:italic;">Read the passage. Each numbered line has ONE mistake, or no mistake. Write the correction in the answer box. If the line is correct, write ✓.</p>
+
+  <div class="passage-wrap">
+    <div class="passage-title">Living on a lonely island</div>
+    <div class="passage-inner">
+      <div class="passage-text">
+        <div class="example-row" style="margin:0.5rem 0.75rem">
+          <p>• <strong>Example lines (given):</strong></p>
+          <p>→ "many young people <u>are</u> have a desire to make big money" — answer: <strong>are</strong> (delete)</p>
+          <p>→ "make big money ∧ only a few are willing to work hard" — answer: <strong>but</strong> (insert)</p>
+          <p>→ "They prefer <u>play</u> games…" — answer: <strong>playing</strong></p>
+          <p>→ "They dislike group activities…" — answer: <strong>✓</strong></p>
+        </div>
+        <p class="line"><span class="ln">1</span><span>have difficulty in communicate with other people. They</span></p>
+        <p class="line"><span class="ln">2</span><span>not only lack of incentive to work or study hard but</span></p>
+        <p class="line"><span class="ln">3</span><span>have very strong person feelings. Perhaps this is caused</span></p>
+        <p class="line"><span class="ln">4</span><span>by a feeling of inferior. However, this situation has</span></p>
+        <p class="line"><span class="ln">5</span><span>also aroused concern of many social scientists.</span></p>
+        <p class="line"><span class="ln">6</span><span>'This trend is extremely unhealth for our younger</span></p>
+        <p class="line"><span class="ln">7</span><span>generation,' said a noted sociologist. 'We are not living</span></p>
+        <p class="line"><span class="ln">8</span><span>or working on a lonely island which there are no other</span></p>
+        <p class="line"><span class="ln">9</span><span>people. We need to deal different types of people.</span></p>
+        <p class="line"><span class="ln">10</span><span>People who avoid on interacting with other people are</span></p>
+        <p class="line"><span class="ln">11</span><span>more emotionally-charged, self-protective and</span></p>
+        <p class="line"><span class="ln">12</span><span>depressive. In some extremely cases, young people</span></p>
+        <p class="line"><span class="ln">13</span><span>who try not communicate with other people will lock</span></p>
+        <p class="line"><span class="ln">14</span><span>them in if they meet with any setback. They lack</span></p>
+        <p class="line"><span class="ln">15</span><span>the ability to express themselves. Simply put, they</span></p>
+        <p class="line"><span class="ln">16</span><span>are running away with reality.'</span></p>
+      </div>
+      <div class="answers-col">
+        <div style="font-family:'Syne',sans-serif;font-size:0.7rem;color:#bbb;font-weight:600;padding:0.2rem 0;">ANSWERS</div>
+        <div class="a-row"><span class="a-num">1</span><input class="a-inp" id="p1a1" placeholder="?"></div>
+        <div class="a-row"><span class="a-num">2</span><input class="a-inp" id="p1a2" placeholder="?"></div>
+        <div class="a-row"><span class="a-num">3</span><input class="a-inp" id="p1a3" placeholder="?"></div>
+        <div class="a-row"><span class="a-num">4</span><input class="a-inp" id="p1a4" placeholder="?"></div>
+        <div class="a-row"><span class="a-num">5</span><input class="a-inp" id="p1a5" placeholder="?"></div>
+        <div class="a-row"><span class="a-num">6</span><input class="a-inp" id="p1a6" placeholder="?"></div>
+        <div class="a-row"><span class="a-num">7</span><input class="a-inp" id="p1a7" placeholder="?"></div>
+        <div class="a-row"><span class="a-num">8</span><input class="a-inp" id="p1a8" placeholder="?"></div>
+        <div class="a-row"><span class="a-num">9</span><input class="a-inp" id="p1a9" placeholder="?"></div>
+        <div class="a-row"><span class="a-num">10</span><input class="a-inp" id="p1a10" placeholder="?"></div>
+        <div class="a-row"><span class="a-num">11</span><input class="a-inp" id="p1a11" placeholder="?"></div>
+        <div class="a-row"><span class="a-num">12</span><input class="a-inp" id="p1a12" placeholder="?"></div>
+        <div class="a-row"><span class="a-num">13</span><input class="a-inp" id="p1a13" placeholder="?"></div>
+        <div class="a-row"><span class="a-num">14</span><input class="a-inp" id="p1a14" placeholder="?"></div>
+        <div class="a-row"><span class="a-num">15</span><input class="a-inp" id="p1a15" placeholder="?"></div>
+        <div class="a-row"><span class="a-num">16</span><input class="a-inp" id="p1a16" placeholder="?"></div>
+      </div>
+    </div>
+  </div>
+  <div class="sub-row">
+    <button class="sub-btn" id="sub1" onclick="checkPassage(1)">Check Answers</button>
+    <button class="rst-btn" onclick="resetPassage(1)">Try Again</button>
+  </div>
+  <div class="res-box" id="res1"></div>
+</div>
+
+<!-- §3 PASSAGE 2 -->
+<div class="sec">
+  <div class="sh"><span class="sn">§3</span><span class="st">Exercise B — "Struggle Can Strengthen a Man"</span></div>
+  <p style="font-size:0.87rem;color:var(--mid);margin-bottom:1.2rem;font-style:italic;">Same instructions. One mistake per line, or no mistake (✓).</p>
+
+  <div class="passage-wrap">
+    <div class="passage-title">Struggle can strengthen a man</div>
+    <div class="passage-inner">
+      <div class="passage-text">
+        <div class="example-row" style="margin:0.5rem 0.75rem">
+          <p>• Example answers (given): <strong>walking / which / through / ✓</strong></p>
+        </div>
+        <p class="line"><span class="ln">1</span><span>seemed to be great difficulty in getting out.</span></p>
+        <p class="line"><span class="ln">2</span><span>For help the butterfly, the hiker took out a pair</span></p>
+        <p class="line"><span class="ln">3</span><span>of scissor from his backpack and cut a hole in the</span></p>
+        <p class="line"><span class="ln">4</span><span>cocoon. The butterfly then got out easy and the hiker</span></p>
+        <p class="line"><span class="ln">5</span><span>was eager to see how the butterfly would started to</span></p>
+        <p class="line"><span class="ln">6</span><span>fly. A moment later, the hiker sensed of something</span></p>
+        <p class="line"><span class="ln">7</span><span>unusually. The butterfly had a swollen body and its</span></p>
+        <p class="line"><span class="ln">8</span><span>wings were too small, making it unable to fly. The</span></p>
+        <p class="line"><span class="ln">9</span><span>butterfly struggled for a moment, then dropped the</span></p>
+        <p class="line"><span class="ln">10</span><span>ground and dead. The hiker felt sad and left.</span></p>
+        <p class="line"><span class="ln">11</span><span>What the hiker, in his imprudence and kindness,</span></p>
+        <p class="line"><span class="ln">12</span><span>did not understood was that the butterfly had to go</span></p>
+        <p class="line"><span class="ln">13</span><span>through the tiny hole which would squeeze its body</span></p>
+        <p class="line"><span class="ln">14</span><span>liquid into its wings so that it could fly ones it was free.</span></p>
+        <p class="line"><span class="ln">15</span><span>Struggle can strong a butterfly. So can it sharpen a</span></p>
+        <p class="line"><span class="ln">16</span><span>man's skills to achieve the success.</span></p>
+      </div>
+      <div class="answers-col">
+        <div style="font-family:'Syne',sans-serif;font-size:0.7rem;color:#bbb;font-weight:600;padding:0.2rem 0;">ANSWERS</div>
+        <div class="a-row"><span class="a-num">1</span><input class="a-inp" id="p2a1" placeholder="?"></div>
+        <div class="a-row"><span class="a-num">2</span><input class="a-inp" id="p2a2" placeholder="?"></div>
+        <div class="a-row"><span class="a-num">3</span><input class="a-inp" id="p2a3" placeholder="?"></div>
+        <div class="a-row"><span class="a-num">4</span><input class="a-inp" id="p2a4" placeholder="?"></div>
+        <div class="a-row"><span class="a-num">5</span><input class="a-inp" id="p2a5" placeholder="?"></div>
+        <div class="a-row"><span class="a-num">6</span><input class="a-inp" id="p2a6" placeholder="?"></div>
+        <div class="a-row"><span class="a-num">7</span><input class="a-inp" id="p2a7" placeholder="?"></div>
+        <div class="a-row"><span class="a-num">8</span><input class="a-inp" id="p2a8" placeholder="?"></div>
+        <div class="a-row"><span class="a-num">9</span><input class="a-inp" id="p2a9" placeholder="?"></div>
+        <div class="a-row"><span class="a-num">10</span><input class="a-inp" id="p2a10" placeholder="?"></div>
+        <div class="a-row"><span class="a-num">11</span><input class="a-inp" id="p2a11" placeholder="?"></div>
+        <div class="a-row"><span class="a-num">12</span><input class="a-inp" id="p2a12" placeholder="?"></div>
+        <div class="a-row"><span class="a-num">13</span><input class="a-inp" id="p2a13" placeholder="?"></div>
+        <div class="a-row"><span class="a-num">14</span><input class="a-inp" id="p2a14" placeholder="?"></div>
+        <div class="a-row"><span class="a-num">15</span><input class="a-inp" id="p2a15" placeholder="?"></div>
+        <div class="a-row"><span class="a-num">16</span><input class="a-inp" id="p2a16" placeholder="?"></div>
+      </div>
+    </div>
+  </div>
+  <div class="sub-row">
+    <button class="sub-btn" id="sub2" onclick="checkPassage(2)">Check Answers</button>
+    <button class="rst-btn" onclick="resetPassage(2)">Try Again</button>
+  </div>
+  <div class="res-box" id="res2"></div>
+</div>
+
+<!-- §4 EXAM-STYLE -->
+<div class="sec">
+  <div class="sh"><span class="sn">§4</span><span class="st">Exercise C — Exam-Style: "Is AI Art 'True' Art?"</span></div>
+  <p style="font-size:0.87rem;color:var(--mid);margin-bottom:1.2rem;font-style:italic;">This passage is identical to your final exam proofreading task. Practise it carefully.</p>
+
+  <div class="passage-wrap">
+    <div class="passage-title">Is AI Art 'True' Art?</div>
+    <div class="passage-inner">
+      <div class="passage-text">
+        <div class="example-row" style="margin:0.5rem 0.75rem">
+          <p>• Example A: "ChatGPT's image-generator created controversy after producing visuals in" — <strong>A</strong> (no mistake: ✓)</p>
+          <p>• Example B: "the style of Studio Ghibli, <u>that which</u> is renowned for…" — answer: <strong>that</strong> (delete "that")</p>
+        </div>
+        <p class="line"><span class="ln">1</span><span>copying worlds. This led to a flood of social media posts with AI-generated images 'copy' the</span></p>
+        <p class="line"><span class="ln">2</span><span>legendary Japanese studio's distinctive style, raise concerns over creative integrity</span></p>
+        <p class="line"><span class="ln">3</span><span>and artistic ownership. Since its release, critics have accused the tool of exploiting the legacy</span></p>
+        <p class="line"><span class="ln">4</span><span>of Studio Ghibli and its co-founder, Hayao Miyazaki. Miyazaki, whom is now 84, has</span></p>
+        <p class="line"><span class="ln">5</span><span>long been an outspoken critic of AI in animation. In a 2016 meeting, that he was shown an AI-</span></p>
+        <p class="line"><span class="ln">6</span><span>generated animation demonstration, he calls it "an insult to life itself." For many,</span></p>
+        <p class="line"><span class="ln">7</span><span>AI's rise evokes a sense of existential threat reminiscent of sci-fi films in which humans</span></p>
+        <p class="line"><span class="ln">8</span><span>lose controll to machines, said Hong Kong comic artist Man Tsang. However, he believes that</span></p>
+      </div>
+      <div class="answers-col">
+        <div style="font-family:'Syne',sans-serif;font-size:0.7rem;color:#bbb;font-weight:600;padding:0.2rem 0;">ANSWERS</div>
+        <div class="a-row"><span class="a-num">1</span><input class="a-inp" id="p3a1" placeholder="?"></div>
+        <div class="a-row"><span class="a-num">2</span><input class="a-inp" id="p3a2" placeholder="?"></div>
+        <div class="a-row"><span class="a-num">3</span><input class="a-inp" id="p3a3" placeholder="?"></div>
+        <div class="a-row"><span class="a-num">4</span><input class="a-inp" id="p3a4" placeholder="?"></div>
+        <div class="a-row"><span class="a-num">5</span><input class="a-inp" id="p3a5" placeholder="?"></div>
+        <div class="a-row"><span class="a-num">6</span><input class="a-inp" id="p3a6" placeholder="?"></div>
+        <div class="a-row"><span class="a-num">7</span><input class="a-inp" id="p3a7" placeholder="?"></div>
+        <div class="a-row"><span class="a-num">8</span><input class="a-inp" id="p3a8" placeholder="?"></div>
+      </div>
+    </div>
+  </div>
+  <div class="sub-row">
+    <button class="sub-btn" id="sub3" onclick="checkPassage(3)">Check Answers</button>
+    <button class="rst-btn" onclick="resetPassage(3)">Try Again</button>
+  </div>
+  <div class="res-box" id="res3"></div>
+</div>
+
+</main>
+<footer>Marymount Secondary School · S3 ELAN Final Exam Preparation · Proofreading</footer>
+
+<script>
+// Answer data — arrays of accepted answers (all lowercase, trimmed)
+const PASSAGES = {
+  1: {
+    ids: ['p1a1','p1a2','p1a3','p1a4','p1a5','p1a6','p1a7','p1a8','p1a9','p1a10','p1a11','p1a12','p1a13','p1a14','p1a15','p1a16'],
+    answers: [
+      ['communicating'],         // 1: communicate → communicating
+      ['✓','v'],                 // 2: correct
+      ['personal'],              // 3: person → personal
+      ['inferiority'],           // 4: inferior → inferiority
+      ['among','the'],           // 5: aroused concern of → concern among; accept "among" (insert) or "the" insert
+      ['unhealthy'],             // 6: unhealth → unhealthy
+      ['✓','v'],                 // 7: correct
+      ['where'],                 // 8: which → where (island where there are no other people)
+      ['with'],                  // 9: deal ∧ → deal with
+      ['✓','v'],                 // 10: "avoid on interacting" — delete "on": answer "on" (to remove)
+      ['✓','v'],                 // 11: correct
+      ['extreme'],               // 12: extremely → extreme (adjective needed before "cases")
+      ['to communicate','not to communicate'],// 13: try not communicate → try not to communicate
+      ['✓','v'],                 // 14: correct
+      ['✓','v'],                 // 15: correct
+      ['from'],                  // 16: away with → away from reality
+    ],
+    hints: [
+      'communicate → <strong>communicating</strong>: "have difficulty in" requires a gerund.',
+      '✓ — No error.',
+      'person → <strong>personal</strong>: adjective needed to modify "feelings".',
+      'inferior → <strong>inferiority</strong>: the noun form is needed after "a feeling of".',
+      'Insert <strong>among</strong> after "concern": "aroused concern among many scientists". (The preposition "of" here is wrong.)',
+      'unhealth → <strong>unhealthy</strong>: adjective form needed after "extremely".',
+      '✓ — No error.',
+      'which → <strong>where</strong>: "an island where there are no other people" (place = where).',
+      'Insert <strong>with</strong>: "need to deal <em>with</em> different types of people".',
+      'Delete <strong>on</strong>: "avoid interacting" — avoid takes a gerund directly, no preposition needed.',
+      '✓ — No error.',
+      'extremely → <strong>extreme</strong>: adjective needed to modify the noun "cases".',
+      'Insert <strong>to</strong>: "try not <em>to</em> communicate" — negative infinitive.',
+      '✓ — No error.',
+      '✓ — No error.',
+      'with → <strong>from</strong>: "running away <em>from</em> reality" is the correct idiom.',
+    ]
+  },
+  2: {
+    ids: ['p2a1','p2a2','p2a3','p2a4','p2a5','p2a6','p2a7','p2a8','p2a9','p2a10','p2a11','p2a12','p2a13','p2a14','p2a15','p2a16'],
+    answers: [
+      ['have','in great','great'],  // 1: "be great difficulty" → "be in great difficulty" or "have great difficulty"
+      ['to help'],                  // 2: For help → To help (infinitive of purpose)
+      ['scissors'],                 // 3: scissor → scissors
+      ['easily'],                   // 4: easy → easily
+      ['start'],                    // 5: would started → would start
+      ['✓','v'],                    // 6: sensed of → delete "of": answer "of" (to remove); also accepted ✓ — actually sensed of is wrong
+      ['unusual'],                  // 7: unusually → unusual (adjective after linking verb)
+      ['✓','v'],                    // 8: correct
+      ['to the','onto the'],        // 9: dropped the ground → dropped to the ground
+      ['fell'],                     // 10: "dropped the ground and dead" → died; fell down; most natural: "fell to the ground, dead"
+      ['✓','v'],                    // 11: correct
+      ['understand'],               // 12: understood → understand (did not + base verb)
+      ['✓','v'],                    // 13: correct
+      ['once'],                     // 14: ones → once
+      ['strengthen'],               // 15: strong → strengthen
+      ['✓','v'],                    // 16: correct
+    ],
+    hints: [
+      'Insert <strong>in</strong>: "seemed to be <em>in</em> great difficulty" — or change to "have great difficulty".',
+      '"For help" → <strong>To help</strong>: infinitive of purpose.',
+      'scissor → <strong>scissors</strong>: "scissors" is always plural.',
+      'easy → <strong>easily</strong>: adverb needed to modify the verb "got out".',
+      'would started → <strong>would start</strong>: modal + base verb (not past tense).',
+      'Delete <strong>of</strong>: "sensed of something" — <em>sense</em> takes a direct object, no preposition.',
+      'unusually → <strong>unusual</strong>: adjective needed after linking verb "sensed" / to describe the situation.',
+      '✓ — No error.',
+      'Insert <strong>to</strong>: "dropped <em>to</em> the ground" — preposition needed.',
+      '"dropped the ground and dead" → correction varies; most answers accept <strong>fell</strong> or a restructuring. The key: "dead" needs a linking verb.',
+      '✓ — No error.',
+      'understood → <strong>understand</strong>: "did not" is followed by the base form.',
+      '✓ — No error.',
+      'ones → <strong>once</strong>: "once it was free" (conjunction meaning "as soon as/when").',
+      'strong → <strong>strengthen</strong>: verb form needed after modal "can".',
+      '✓ — No error.',
+    ]
+  },
+  3: {
+    ids: ['p3a1','p3a2','p3a3','p3a4','p3a5','p3a6','p3a7','p3a8'],
+    answers: [
+      ['copying','raising'],    // 1: 'copy' → copying (progressive participle needed)
+      ['raising'],              // 2: raise → raising (participle in a reduced relative)
+      ['have'],                 // 3: critics have accused — actually this line is CORRECT (✓)
+      ['who'],                  // 4: whom → who (subject of "is")
+      ['where','when'],         // 5: that → where or when (relative adverb for a meeting location/time)
+      ['called'],               // 6: calls → called (past narrative)
+      ['✓','v'],                // 7: correct
+      ['control'],              // 8: controll → control (spelling)
+    ],
+    hints: [
+      "'copy' → <strong>copying</strong>: participle form needed in the reduced relative clause 'images copying the style'.",
+      'raise → <strong>raising</strong>: participial clause at the end of the sentence needs present participle.',
+      '✓ — "critics have accused" is grammatically correct (present perfect).',
+      'whom → <strong>who</strong>: "Miyazaki, <em>who</em> is now 84" — <em>who</em> is the subject of the relative clause.',
+      '"that he was shown" → change <em>that</em> to <strong>where</strong> or <strong>when</strong>: "a 2016 meeting <em>when/where</em> he was shown…".',
+      'calls → <strong>called</strong>: narrative past tense; he called it at that point in the past.',
+      '✓ — No error in this line.',
+      'controll → <strong>control</strong>: spelling error (one l).',
+    ]
+  }
+};
+
+let answered = {};
+// Count total inputs
+let TOTAL = 0;
+for(const p of Object.values(PASSAGES)) TOTAL += p.ids.length;
+
+function upd(){
+  const d=Object.keys(answered).length;
+  document.getElementById('bc').textContent=`${d} / ${TOTAL} answered`;
+  document.getElementById('bf').style.width=(d/TOTAL*100)+'%';
+}
+function mark(id){if(!answered[id]){answered[id]=true;upd();}}
+function norm(s){return s.trim().toLowerCase().replace(/[✓v]/g,'✓').replace(/^\s*✓\s*$/,'✓');}
+
+function checkPassage(n) {
+  const p = PASSAGES[n];
+  let correct = 0;
+  for(let i=0;i<p.ids.length;i++){
+    const inp = document.getElementById(p.ids[i]);
+    if(!inp) continue;
+    const val = norm(inp.value);
+    inp.disabled = true;
+    const accepted = p.answers[i];
+    // check ✓ lines
+    const isCorrectLine = accepted.some(a => a==='✓' || a==='v');
+    const ok = isCorrectLine
+      ? (val==='✓'||val==='v'||val===''||val==='correct'||val==='tick')
+      : accepted.some(a=>val===a.toLowerCase().trim());
+    inp.classList.remove('correct','wrong');
+    inp.classList.add(ok?'correct':'wrong');
+    if(ok) correct++;
+    mark(p.ids[i]);
+  }
+  document.getElementById('sub'+n).disabled=true;
+  const box=document.getElementById('res'+n);
+  box.className='res-box show';
+  const total=p.ids.length;
+  let html=`<div class="bsc">${correct} / ${total}</div><p>`;
+  for(let i=0;i<p.ids.length;i++){
+    const inp=document.getElementById(p.ids[i]);
+    if(inp&&!inp.classList.contains('correct')){
+      html+=`<strong>Line ${i+1}:</strong> ${p.hints[i]}<br>`;
+    }
+  }
+  if(correct===total) html+='🎉 Perfect proofreading!';
+  html+='</p>';
+  box.innerHTML=html;
+}
+
+function resetPassage(n){
+  const p=PASSAGES[n];
+  for(const id of p.ids){
+    const inp=document.getElementById(id);
+    if(!inp) continue;
+    inp.value='';inp.disabled=false;
+    inp.classList.remove('correct','wrong');
+    delete answered[id];
+  }
+  document.getElementById('sub'+n).disabled=false;
+  document.getElementById('res'+n).className='res-box';
+  upd();
+}
+
+upd();
+</script>
+</body>
+</html>

@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>S3 ELAN FX — Tenses Review</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1a2e;
+    --paper: #f7f4ee;
+    --cream: #ede9df;
+    --accent: #c0392b;
+    --accent2: #2c7a5e;
+    --gold: #b8860b;
+    --rule: #c9b99a;
+    --correct-bg: #e8f5e9;
+    --correct: #2e7d32;
+    --wrong-bg: #fdecea;
+    --wrong: #c62828;
+    --pending: #5c4a1e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Source Serif 4', Georgia, serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    padding-bottom: 4rem;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 2.5rem 2rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--gold), var(--accent2));
+  }
+  .header-label {
+    font-family: 'Source Serif 4', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+  }
+  header h1 span { color: var(--accent); }
+  .header-sub {
+    margin-top: 0.75rem;
+    font-size: 0.95rem;
+    color: #b0a898;
+    font-style: italic;
+  }
+
+  /* PROGRESS NAV */
+  .progress-bar-wrap {
+    background: var(--cream);
+    border-bottom: 1px solid var(--rule);
+    padding: 0.75rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .progress-label { font-size: 0.78rem; color: var(--gold); letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; }
+  .progress-track { flex: 1; height: 6px; background: var(--rule); border-radius: 3px; min-width: 100px; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent2), var(--gold)); border-radius: 3px; transition: width 0.4s ease; width: 0%; }
+  .progress-score { font-size: 0.85rem; font-weight: 600; color: var(--ink); white-space: nowrap; }
+
+  /* MAIN LAYOUT */
+  main { max-width: 860px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+  /* SECTIONS */
+  .section {
+    margin-bottom: 3rem;
+  }
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .section-tag {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+
+  /* REVIEW CARD */
+  .review-card {
+    background: white;
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--accent);
+    border-radius: 2px;
+    padding: 1.5rem 1.75rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 2px 2px 8px rgba(0,0,0,0.04);
+  }
+  .review-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+    letter-spacing: 0.02em;
+  }
+  .review-card p, .review-card li {
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: #2a2a3a;
+  }
+  .review-card ul, .review-card ol {
+    padding-left: 1.5rem;
+    margin: 0.5rem 0;
+  }
+  .review-card li { margin-bottom: 0.3rem; }
+  .review-card table { width: 100%; border-collapse: collapse; margin: 0.75rem 0; font-size: 0.88rem; }
+  .review-card th { background: var(--ink); color: var(--paper); padding: 0.4rem 0.75rem; text-align: left; font-weight: 600; }
+  .review-card td { padding: 0.4rem 0.75rem; border-bottom: 1px solid var(--cream); }
+  .review-card tr:nth-child(even) td { background: var(--paper); }
+  .ex { font-style: italic; color: var(--accent2); }
+  .note { background: #fffbea; border-left: 3px solid var(--gold); padding: 0.6rem 1rem; margin-top: 0.75rem; font-size: 0.88rem; border-radius: 0 2px 2px 0; }
+
+  /* QUESTIONS */
+  .q-block {
+    background: white;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+    transition: box-shadow 0.2s;
+  }
+  .q-block:hover { box-shadow: 0 2px 12px rgba(0,0,0,0.07); }
+  .q-num { font-size: 0.72rem; color: var(--gold); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 0.4rem; }
+  .q-stem { font-size: 0.98rem; line-height: 1.6; margin-bottom: 0.9rem; }
+  .q-stem strong { background: linear-gradient(to bottom, transparent 60%, #fde68a66 60%); }
+
+  /* MCQ */
+  .options { display: flex; flex-direction: column; gap: 0.45rem; }
+  .opt-btn {
+    background: var(--paper);
+    border: 1.5px solid var(--rule);
+    border-radius: 2px;
+    padding: 0.55rem 1rem;
+    text-align: left;
+    cursor: pointer;
+    font-family: 'Source Serif 4', serif;
+    font-size: 0.92rem;
+    color: var(--ink);
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--accent); background: #fdf0ee; }
+  .opt-btn .opt-letter { font-weight: 700; color: var(--accent); min-width: 1.1rem; }
+  .opt-btn.correct { background: var(--correct-bg); border-color: var(--correct); color: var(--correct); }
+  .opt-btn.wrong { background: var(--wrong-bg); border-color: var(--wrong); color: var(--wrong); text-decoration: line-through; }
+  .opt-btn.reveal { background: var(--correct-bg); border-color: var(--correct); color: var(--correct); }
+
+  /* TEXT INPUT */
+  .text-input-wrap { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+  .text-input-wrap input {
+    border: 1.5px solid var(--rule);
+    background: var(--paper);
+    padding: 0.45rem 0.75rem;
+    font-family: 'Source Serif 4', serif;
+    font-size: 0.95rem;
+    color: var(--ink);
+    border-radius: 2px;
+    flex: 1;
+    min-width: 160px;
+    transition: border-color 0.15s;
+  }
+  .text-input-wrap input:focus { outline: none; border-color: var(--accent); }
+  .text-input-wrap input.correct { border-color: var(--correct); background: var(--correct-bg); color: var(--correct); }
+  .text-input-wrap input.wrong { border-color: var(--wrong); background: var(--wrong-bg); }
+  .check-btn {
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    padding: 0.45rem 1rem;
+    font-family: 'Source Serif 4', serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: background 0.15s;
+    letter-spacing: 0.05em;
+  }
+  .check-btn:hover:not(:disabled) { background: var(--accent); }
+  .check-btn:disabled { opacity: 0.4; cursor: default; }
+
+  /* FEEDBACK */
+  .feedback {
+    margin-top: 0.7rem;
+    padding: 0.6rem 0.9rem;
+    border-radius: 2px;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct { background: var(--correct-bg); color: var(--correct); border-left: 3px solid var(--correct); }
+  .feedback.wrong { background: var(--wrong-bg); color: var(--wrong); border-left: 3px solid var(--wrong); }
+
+  /* PASSAGE CLOZE */
+  .passage-box {
+    background: white;
+    border: 1px solid var(--rule);
+    padding: 1.5rem 1.75rem;
+    font-size: 0.96rem;
+    line-height: 1.85;
+    border-radius: 2px;
+    margin-bottom: 1rem;
+  }
+  .cloze-input {
+    display: inline-block;
+    border: none;
+    border-bottom: 2px solid var(--gold);
+    background: transparent;
+    font-family: 'Source Serif 4', serif;
+    font-size: 0.95rem;
+    color: var(--ink);
+    width: 140px;
+    text-align: center;
+    padding: 0 0.2rem;
+    margin: 0 0.15rem;
+    transition: border-color 0.15s;
+  }
+  .cloze-input:focus { outline: none; border-color: var(--accent); }
+  .cloze-input.correct { border-color: var(--correct); color: var(--correct); }
+  .cloze-input.wrong { border-color: var(--wrong); color: var(--wrong); }
+  .cloze-num { font-size: 0.75rem; vertical-align: super; color: var(--gold); font-weight: 600; }
+
+  /* SUBMIT ROW */
+  .submit-row { margin-top: 1rem; display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
+  .submit-btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 0.6rem 1.4rem;
+    font-family: 'Playfair Display', serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    border-radius: 2px;
+    letter-spacing: 0.03em;
+    transition: background 0.15s;
+  }
+  .submit-btn:hover:not(:disabled) { background: #9b2335; }
+  .submit-btn:disabled { opacity: 0.4; cursor: default; }
+  .retry-btn {
+    background: transparent;
+    color: var(--ink);
+    border: 1.5px solid var(--rule);
+    padding: 0.6rem 1.2rem;
+    font-family: 'Source Serif 4', serif;
+    font-size: 0.88rem;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.15s;
+  }
+  .retry-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  /* RESULTS BANNER */
+  .results-banner {
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 2px;
+    padding: 1.25rem 1.5rem;
+    margin-top: 1.25rem;
+    display: none;
+  }
+  .results-banner.show { display: block; }
+  .results-banner .big-score { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--gold); }
+  .results-banner p { font-size: 0.9rem; color: #b0a898; margin-top: 0.3rem; }
+
+  /* ERROR IDENTIFICATION */
+  .error-options { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.5rem; }
+  .error-opt {
+    background: var(--paper);
+    border: 1.5px solid var(--rule);
+    padding: 0.35rem 0.9rem;
+    font-family: 'Source Serif 4', serif;
+    font-size: 0.9rem;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.15s;
+    font-weight: 600;
+  }
+  .error-opt:hover:not(:disabled) { border-color: var(--accent); background: #fdf0ee; }
+  .error-opt.correct { background: var(--correct-bg); border-color: var(--correct); color: var(--correct); }
+  .error-opt.wrong { background: var(--wrong-bg); border-color: var(--wrong); color: var(--wrong); }
+  .error-opt.reveal { background: var(--correct-bg); border-color: var(--correct); color: var(--correct); }
+
+  .underline-key { text-decoration: underline; font-weight: 600; }
+  sup.part-label { font-size: 0.65rem; color: var(--gold); font-style: normal; font-weight: 700; }
+
+  footer {
+    text-align: center;
+    padding: 2rem;
+    font-size: 0.78rem;
+    color: #999;
+    border-top: 1px solid var(--rule);
+    margin-top: 3rem;
+    letter-spacing: 0.05em;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-label">S3 ELAN · Final Exam Preparation</div>
+  <h1>Tenses <span>&</span> Aspect</h1>
+  <div class="header-sub">Review notes · Practice exercises · Exam-style questions</div>
+</header>
+
+<div class="progress-bar-wrap">
+  <span class="progress-label">Progress</span>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  <span class="progress-score" id="progressScore">0 / 0 answered</span>
+</div>
+
+<main>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!--  SECTION 1: REVIEW NOTES                               -->
+<!-- ═══════════════════════════════════════════════════════ -->
+
+<div class="section">
+  <div class="section-header">
+    <span class="section-tag">§1</span>
+    <span class="section-title">Review Notes — Tenses &amp; Aspect</span>
+  </div>
+
+  <div class="review-card">
+    <h3>The Big Picture: Tense vs. Aspect</h3>
+    <p><strong>Tense</strong> tells you <em>when</em> something happens (past, present, future). <strong>Aspect</strong> tells you <em>how</em> the event unfolds — is it a completed fact, an ongoing process, or a result still relevant now?</p>
+    <p style="margin-top:0.6rem">English has two aspects: <strong>perfect</strong> (has/had + past participle) and <strong>progressive/continuous</strong> (be + -ing). These combine with tense to create the full system.</p>
+  </div>
+
+  <div class="review-card">
+    <h3>Present Tenses — The Four Forms</h3>
+    <table>
+      <tr><th>Form</th><th>When to use</th><th>Example</th></tr>
+      <tr><td><strong>Simple present</strong><br><em>she runs</em></td><td>Habits, facts, schedules, states</td><td class="ex">"She runs every morning." / "The exam starts at 9."</td></tr>
+      <tr><td><strong>Present continuous</strong><br><em>she is running</em></td><td>Action happening now; temporary situations; planned future</td><td class="ex">"She is running late today." / "We're meeting them at 6."</td></tr>
+      <tr><td><strong>Present perfect</strong><br><em>she has run</em></td><td>Past action with present relevance; experiences; unfinished time periods</td><td class="ex">"She has run three marathons." / "I've lived here since 2010."</td></tr>
+      <tr><td><strong>Present perfect continuous</strong><br><em>she has been running</em></td><td>Emphasises duration of an ongoing/recently-finished activity</td><td class="ex">"She has been running for an hour — she's exhausted."</td></tr>
+    </table>
+    <div class="note">⚠️ <strong>State verbs</strong> (know, believe, want, seem, contain, own…) are not normally used in continuous forms. Say <em>"I know the answer"</em>, not <em>"I am knowing the answer."</em></div>
+  </div>
+
+  <div class="review-card">
+    <h3>Past Tenses — The Four Forms</h3>
+    <table>
+      <tr><th>Form</th><th>When to use</th><th>Example</th></tr>
+      <tr><td><strong>Simple past</strong><br><em>she ran</em></td><td>Completed event at a specific past time</td><td class="ex">"She ran a marathon last year."</td></tr>
+      <tr><td><strong>Past continuous</strong><br><em>she was running</em></td><td>Action in progress when another event occurred; background action</td><td class="ex">"She was running when it started to rain."</td></tr>
+      <tr><td><strong>Past perfect</strong><br><em>she had run</em></td><td>Action completed <em>before</em> another past event</td><td class="ex">"By the time I arrived, she had already run the first lap."</td></tr>
+      <tr><td><strong>Past perfect continuous</strong><br><em>she had been running</em></td><td>Emphasises duration before a past reference point</td><td class="ex">"She had been running for 30 minutes when she twisted her ankle."</td></tr>
+    </table>
+    <div class="note">⚠️ Use <strong>past perfect</strong> when showing one past event happened before another. Without it, the sequence can be ambiguous.</div>
+  </div>
+
+  <div class="review-card">
+    <h3>Future Forms</h3>
+    <table>
+      <tr><th>Form</th><th>When to use</th><th>Example</th></tr>
+      <tr><td><strong>will + base verb</strong></td><td>Predictions; decisions made at the moment of speaking; promises</td><td class="ex">"It will rain tomorrow." / "I'll help you."</td></tr>
+      <tr><td><strong>be going to + base verb</strong></td><td>Pre-planned intention; prediction based on visible evidence</td><td class="ex">"She's going to study medicine." / "Look at those clouds — it's going to pour."</td></tr>
+      <tr><td><strong>Present continuous</strong></td><td>Fixed future arrangements (often with a time reference)</td><td class="ex">"We're flying to Tokyo on Friday."</td></tr>
+      <tr><td><strong>will have + past participle</strong></td><td>Something completed before a future point</td><td class="ex">"By June, I will have finished all my exams."</td></tr>
+      <tr><td><strong>will be + -ing</strong></td><td>Activity in progress at a future time; polite enquiry</td><td class="ex">"This time tomorrow, I'll be sitting the exam."</td></tr>
+    </table>
+    <div class="note">⚠️ After time conjunctions (<em>when, before, after, as soon as, by the time</em>) use <strong>present tense</strong> for future meaning: <em>"I will call you when I arrive"</em> (NOT <em>when I will arrive</em>).</div>
+  </div>
+
+  <div class="review-card">
+    <h3>Passive Voice — Form &amp; Function</h3>
+    <p>Passive = <strong>be (in any tense) + past participle</strong></p>
+    <p style="margin-top:0.5rem">Use passive when the <em>action</em> or <em>object</em> is more important than who does it, or when the doer is unknown/unimportant.</p>
+    <table style="margin-top:0.75rem">
+      <tr><th>Active</th><th>Passive</th></tr>
+      <tr><td class="ex">The designers created the tram.</td><td class="ex">The tram was created by the designers.</td></tr>
+      <tr><td class="ex">Engineers are testing the ferry.</td><td class="ex">The ferry is being tested.</td></tr>
+      <tr><td class="ex">The company has launched the product.</td><td class="ex">The product has been launched.</td></tr>
+      <tr><td class="ex">The studio inspired the design.</td><td class="ex">The design was inspired by the studio.</td></tr>
+    </table>
+    <div class="note">💡 In open cloze passages, passive voice is very common in formal/news writing. Always check: does the sentence need an agent (doer)?</div>
+  </div>
+
+  <div class="review-card">
+    <h3>Common Exam Traps</h3>
+    <ul>
+      <li><strong>"Since" and "for"</strong> — <em>since</em> + a point in time (<em>since 1990, since last year</em>); <em>for</em> + a duration (<em>for ten years, for a while</em>). Both trigger present or past perfect.</li>
+      <li><strong>"Used to" vs "was used to"</strong> — <em>used to + verb</em> = past habit that no longer exists; <em>was/is used to + -ing</em> = accustomed to something.</li>
+      <li><strong>Conditional forms</strong> — Type 3 (unreal past): <em>If I had known sooner, I would have helped.</em> The past perfect goes in the <em>if</em> clause; <em>would have + pp</em> goes in the main clause.</li>
+      <li><strong>Reported speech tense shift</strong> — Present → past; present perfect → past perfect; will → would; can → could.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!--  SECTION 2: MCQ EXERCISE (based on PDF Test A+B)       -->
+<!-- ═══════════════════════════════════════════════════════ -->
+
+<div class="section">
+  <div class="section-header">
+    <span class="section-tag">§2</span>
+    <span class="section-title">Exercise A — Multiple Choice</span>
+  </div>
+  <p style="font-size:0.88rem;color:#555;margin-bottom:1.2rem;font-style:italic;">Choose the word or phrase that best completes each sentence. Select your answer, then read the feedback carefully — even if you got it right.</p>
+
+  <!-- Q1 -->
+  <div class="q-block" data-qid="mcq1">
+    <div class="q-num">Question 1</div>
+    <div class="q-stem">I think Mr Wilson <strong>_______________</strong> in this school since 1990 or maybe earlier.</div>
+    <div class="options">
+      <button class="opt-btn" onclick="mcqAnswer(this,'mcq1','a')"><span class="opt-letter">a</span> teaches</button>
+      <button class="opt-btn" onclick="mcqAnswer(this,'mcq1','b')"><span class="opt-letter">b</span> is teaching</button>
+      <button class="opt-btn" onclick="mcqAnswer(this,'mcq1','c')"><span class="opt-letter">c</span> has taught</button>
+      <button class="opt-btn" onclick="mcqAnswer(this,'mcq1','d')"><span class="opt-letter">d</span> taught</button>
+    </div>
+    <div class="feedback" id="fb-mcq1"></div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="q-block" data-qid="mcq2">
+    <div class="q-num">Question 2</div>
+    <div class="q-stem">I stopped watching the game before the end, but I thought we <strong>_______________</strong>.</div>
+    <div class="options">
+      <button class="opt-btn" onclick="mcqAnswer(this,'mcq2','a')"><span class="opt-letter">a</span> had won</button>
+      <button class="opt-btn" onclick="mcqAnswer(this,'mcq2','b')"><span class="opt-letter">b</span> have won</button>
+      <button class="opt-btn" onclick="mcqAnswer(this,'mcq2','c')"><span class="opt-letter">c</span> have been winning</button>
+      <button class="opt-btn" onclick="mcqAnswer(this,'mcq2','d')"><span class="opt-letter">d</span> will have won</button>
+    </div>
+    <div class="feedback" id="fb-mcq2"></div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="q-block" data-qid="mcq3">
+    <div class="q-num">Question 3</div>
+    <div class="q-stem">That's very sad news. If <strong>_______________</strong> sooner, I would have tried to help.</div>
+    <div class="options">
+      <button class="opt-btn" onclick="mcqAnswer(this,'mcq3','a')"><span class="opt-letter">a</span> I know</button>
+      <button class="opt-btn" onclick="mcqAnswer(this,'mcq3','b')"><span class="opt-letter">b</span> I'll know</button>
+      <button class="opt-btn" onclick="mcqAnswer(this,'mcq3','c')"><span class="opt-letter">c</span> I knew</button>
+      <button class="opt-btn" onclick="mcqAnswer(this,'mcq3','d')"><span class="opt-letter">d</span> I'd known</button>
+    </div>
+    <div class="feedback" id="fb-mcq3"></div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="q-block" data-qid="mcq4">
+    <div class="q-num">Question 4</div>
+    <div class="q-stem">My sister <strong>_______________</strong> to me once or twice since she's been living in Athens.</div>
+    <div class="options">
+      <button class="opt-btn" onclick="mcqAnswer(this,'mcq4','a')"><span class="opt-letter">a</span> was writing</button>
+      <button class="opt-btn" onclick="mcqAnswer(this,'mcq4','b')"><span class="opt-letter">b</span> has written</button>
+      <button class="opt-btn" onclick="mcqAnswer(this,'mcq4','c')"><span class="opt-letter">c</span> has been writing</button>
+      <button class="opt-btn" onclick="mcqAnswer(this,'mcq4','d')"><span class="opt-letter">d</span> had written</button>
+    </div>
+    <div class="feedback" id="fb-mcq4"></div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="q-block" data-qid="mcq5">
+    <div class="q-num">Question 5</div>
+    <div class="q-stem">According to the memo, we're <strong>_______________</strong> the meeting at noon tomorrow.</div>
+    <div class="options">
+      <button class="opt-btn" onclick="mcqAnswer(this,'mcq5','a')"><span class="opt-letter">a</span> having</button>
+      <button class="opt-btn" onclick="mcqAnswer(this,'mcq5','b')"><span class="opt-letter">b</span> have</button>
+      <button class="opt-btn" onclick="mcqAnswer(this,'mcq5','c')"><span class="opt-letter">c</span> going have</button>
+      <button class="opt-btn" onclick="mcqAnswer(this,'mcq5','d')"><span class="opt-letter">d</span> will have</button>
+    </div>
+    <div class="feedback" id="fb-mcq5"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!--  SECTION 3: ERROR IDENTIFICATION (PDF Test B)          -->
+<!-- ═══════════════════════════════════════════════════════ -->
+
+<div class="section">
+  <div class="section-header">
+    <span class="section-tag">§3</span>
+    <span class="section-title">Exercise B — Identify the Error</span>
+  </div>
+  <p style="font-size:0.88rem;color:#555;margin-bottom:1.2rem;font-style:italic;">Each sentence has ONE underlined expression that must be changed to correct it. Identify which one (A, B, C or D).</p>
+
+  <!-- EB1 -->
+  <div class="q-block" data-qid="eb1">
+    <div class="q-num">Question 6</div>
+    <div class="q-stem">
+      My next door neighbour, who <span class="underline-key"><sup class="part-label">A</sup> is</span> usually shy and <span class="underline-key"><sup class="part-label">B</sup> doesn't say</span> much, <span class="underline-key"><sup class="part-label">C</sup> is being</span> very friendly this morning and <span class="underline-key"><sup class="part-label">D</sup> has</span> a big party tonight for all his friends.
+    </div>
+    <div class="error-options">
+      <button class="error-opt" onclick="errAnswer(this,'eb1','A')">A</button>
+      <button class="error-opt" onclick="errAnswer(this,'eb1','B')">B</button>
+      <button class="error-opt" onclick="errAnswer(this,'eb1','C')">C</button>
+      <button class="error-opt" onclick="errAnswer(this,'eb1','D')">D</button>
+    </div>
+    <div class="feedback" id="fb-eb1"></div>
+  </div>
+
+  <!-- EB2 -->
+  <div class="q-block" data-qid="eb2">
+    <div class="q-num">Question 7</div>
+    <div class="q-stem">
+      Martin <span class="underline-key"><sup class="part-label">A</sup> was used to</span> smoke a lot when he <span class="underline-key"><sup class="part-label">B</sup> was studying</span>, but since he <span class="underline-key"><sup class="part-label">C</sup> has been working</span> in the bank, he <span class="underline-key"><sup class="part-label">D</sup> hasn't been smoking</span> as much.
+    </div>
+    <div class="error-options">
+      <button class="error-opt" onclick="errAnswer(this,'eb2','A')">A</button>
+      <button class="error-opt" onclick="errAnswer(this,'eb2','B')">B</button>
+      <button class="error-opt" onclick="errAnswer(this,'eb2','C')">C</button>
+      <button class="error-opt" onclick="errAnswer(this,'eb2','D')">D</button>
+    </div>
+    <div class="feedback" id="fb-eb2"></div>
+  </div>
+
+  <!-- EB3 -->
+  <div class="q-block" data-qid="eb3">
+    <div class="q-num">Question 8</div>
+    <div class="q-stem">
+      People <span class="underline-key"><sup class="part-label">A</sup> were slipping</span> on the wet floor because no one <span class="underline-key"><sup class="part-label">B</sup> had cleaned</span> up the water that all of us <span class="underline-key"><sup class="part-label">C</sup> were knowing</span> <span class="underline-key"><sup class="part-label">D</sup> had leaked</span> from the coffee machine.
+    </div>
+    <div class="error-options">
+      <button class="error-opt" onclick="errAnswer(this,'eb3','A')">A</button>
+      <button class="error-opt" onclick="errAnswer(this,'eb3','B')">B</button>
+      <button class="error-opt" onclick="errAnswer(this,'eb3','C')">C</button>
+      <button class="error-opt" onclick="errAnswer(this,'eb3','D')">D</button>
+    </div>
+    <div class="feedback" id="fb-eb3"></div>
+  </div>
+
+  <!-- EB4 -->
+  <div class="q-block" data-qid="eb4">
+    <div class="q-num">Question 9</div>
+    <div class="q-stem">
+      When you <span class="underline-key"><sup class="part-label">A</sup> will make</span> a promise, you <span class="underline-key"><sup class="part-label">B</sup> tell</span> someone that you <span class="underline-key"><sup class="part-label">C</sup> will definitely give</span> them something or that you <span class="underline-key"><sup class="part-label">D</sup> definitely will or won't do</span> something.
+    </div>
+    <div class="error-options">
+      <button class="error-opt" onclick="errAnswer(this,'eb4','A')">A</button>
+      <button class="error-opt" onclick="errAnswer(this,'eb4','B')">B</button>
+      <button class="error-opt" onclick="errAnswer(this,'eb4','C')">C</button>
+      <button class="error-opt" onclick="errAnswer(this,'eb4','D')">D</button>
+    </div>
+    <div class="feedback" id="fb-eb4"></div>
+  </div>
+
+  <!-- EB5 -->
+  <div class="q-block" data-qid="eb5">
+    <div class="q-num">Question 10</div>
+    <div class="q-stem">
+      As we <span class="underline-key"><sup class="part-label">A</sup> were entering</span> the building, I <span class="underline-key"><sup class="part-label">B</sup> noticed</span> a sign that someone <span class="underline-key"><sup class="part-label">C</sup> has put</span> above the door which <span class="underline-key"><sup class="part-label">D</sup> said</span>, 'Be alert.'
+    </div>
+    <div class="error-options">
+      <button class="error-opt" onclick="errAnswer(this,'eb5','A')">A</button>
+      <button class="error-opt" onclick="errAnswer(this,'eb5','B')">B</button>
+      <button class="error-opt" onclick="errAnswer(this,'eb5','C')">C</button>
+      <button class="error-opt" onclick="errAnswer(this,'eb5','D')">D</button>
+    </div>
+    <div class="feedback" id="fb-eb5"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!--  SECTION 4: PASSAGE CLOZE — EXAM STYLE (no options)    -->
+<!-- ═══════════════════════════════════════════════════════ -->
+
+<div class="section">
+  <div class="section-header">
+    <span class="section-tag">§4</span>
+    <span class="section-title">Exercise C — Exam-Style Passage Cloze</span>
+  </div>
+  <p style="font-size:0.88rem;color:#555;margin-bottom:1.2rem;font-style:italic;">Read the passage. Fill in each blank with the correct tense and voice of the verb given in brackets. No options are provided — this is exactly like your final exam.</p>
+
+  <div class="passage-box" id="passageCloze">
+    <p>It is a widely-held opinion that Hong Kong's transport system <strong>(e.g.) <em>is</em> (be)</strong> very efficient. However, it is also important to acknowledge what more traditional means of transport, such as trams and ferries, around since the 1950s, <sup class="cloze-num">1</sup><input class="cloze-input" id="c1" placeholder="(contribute)"> to this belief.</p>
+    <br>
+    <p>At present, local designers <sup class="cloze-num">2</sup><input class="cloze-input" id="c2" placeholder="(reimagine)"> the designs of these two modes of transport and they <sup class="cloze-num">3</sup><input class="cloze-input" id="c3" placeholder="(find)"> ways to bridge Hong Kong's past and the future. Early this year, Ponti Design Studio, a local graphic design company, <sup class="cloze-num">4</sup><input class="cloze-input" id="c4" placeholder="(design)"> a double-decker driverless tram called 'Island'.</p>
+    <br>
+    <p>The studio's designers <sup class="cloze-num">5</sup><input class="cloze-input" id="c5" placeholder="(inspire)"> by the city's urban landscape and they <sup class="cloze-num">6</sup><input class="cloze-input" id="c6" placeholder="(incorporate)"> it creatively using bright and vivid colours. Their design <sup class="cloze-num">7</sup><input class="cloze-input" id="c7" placeholder="(aim)"> to replace the tightly-packed seats so that passengers <sup class="cloze-num">8</sup><input class="cloze-input" id="c8" placeholder="(enjoy)"> a more relaxing commute.</p>
+    <br>
+    <p>Ferries are also an integral part of the local transportation ecosystem. Recently, Michael Young, a popular local designer, <sup class="cloze-num">9</sup><input class="cloze-input" id="c9" placeholder="(call)"> for an updated design that better <sup class="cloze-num">10</sup><input class="cloze-input" id="c10" placeholder="(appeal)"> to a new generation. Before he started his own company, he <sup class="cloze-num">11</sup><input class="cloze-input" id="c11" placeholder="(design)"> the OseaD1 – a small driverless boat. Young <sup class="cloze-num">12</sup><input class="cloze-input" id="c12" placeholder="(hope)"> that the outlying islands will be made more accessible in the future. These exciting designs promise a transport system that <sup class="cloze-num">13</sup><input class="cloze-input" id="c13" placeholder="(transform)"> the way we commute for decades to come.</p>
+  </div>
+
+  <div class="submit-row">
+    <button class="submit-btn" id="submitCloze" onclick="checkCloze()">Check All Answers</button>
+    <button class="retry-btn" onclick="resetCloze()">Try Again</button>
+  </div>
+  <div class="results-banner" id="clozeResults"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!--  SECTION 5: SENTENCE TRANSFORMATION                    -->
+<!-- ═══════════════════════════════════════════════════════ -->
+
+<div class="section">
+  <div class="section-header">
+    <span class="section-tag">§5</span>
+    <span class="section-title">Exercise D — Sentence Transformation</span>
+  </div>
+  <p style="font-size:0.88rem;color:#555;margin-bottom:1.2rem;font-style:italic;">Complete the second sentence so it is as similar as possible in meaning to the first. Type your completion in the box, then click Check.</p>
+
+  <!-- ST1 -->
+  <div class="q-block" data-qid="st1">
+    <div class="q-num">Question 11</div>
+    <div class="q-stem">We are spending £300 on repairs <em>before</em> we sell the car.<br>→ By the time we sell the car, we <strong>_______________</strong></div>
+    <div class="text-input-wrap">
+      <input type="text" id="st1-in" placeholder="complete the sentence…">
+      <button class="check-btn" onclick="checkST('st1', ['will have spent £300 on repairs','will have spent 300 on repairs','\'ll have spent £300 on repairs'])">Check</button>
+    </div>
+    <div class="feedback" id="fb-st1"></div>
+  </div>
+
+  <!-- ST2 -->
+  <div class="q-block" data-qid="st2">
+    <div class="q-num">Question 12</div>
+    <div class="q-stem">I never had to think about my health before this.<br>→ This is the first time <strong>_______________</strong></div>
+    <div class="text-input-wrap">
+      <input type="text" id="st2-in" placeholder="complete the sentence…">
+      <button class="check-btn" onclick="checkST('st2', ['i have ever had to think about my health','i have had to think about my health','i\'ve ever had to think about my health','i\'ve had to think about my health'])">Check</button>
+    </div>
+    <div class="feedback" id="fb-st2"></div>
+  </div>
+
+  <!-- ST3 -->
+  <div class="q-block" data-qid="st3">
+    <div class="q-num">Question 13</div>
+    <div class="q-stem">Juliet started working here about six years ago.<br>→ Juliet has <strong>_______________</strong></div>
+    <div class="text-input-wrap">
+      <input type="text" id="st3-in" placeholder="complete the sentence…">
+      <button class="check-btn" onclick="checkST('st3', ['been working here for about six years','worked here for about six years','been working here for six years','worked here for six years'])">Check</button>
+    </div>
+    <div class="feedback" id="fb-st3"></div>
+  </div>
+
+  <!-- ST4 -->
+  <div class="q-block" data-qid="st4">
+    <div class="q-num">Question 14</div>
+    <div class="q-stem">I didn't think it would be good, but it's really bad.<br>→ It's even worse <strong>_______________</strong></div>
+    <div class="text-input-wrap">
+      <input type="text" id="st4-in" placeholder="complete the sentence…">
+      <button class="check-btn" onclick="checkST('st4', ['than i thought it would be','than i thought','than i expected'])">Check</button>
+    </div>
+    <div class="feedback" id="fb-st4"></div>
+  </div>
+
+  <!-- ST5 -->
+  <div class="q-block" data-qid="st5">
+    <div class="q-num">Question 15</div>
+    <div class="q-stem">I haven't talked to my parents since Christmas.<br>→ It was Christmas when <strong>_______________</strong></div>
+    <div class="text-input-wrap">
+      <input type="text" id="st5-in" placeholder="complete the sentence…">
+      <button class="check-btn" onclick="checkST('st5', ['i last talked to my parents','i last spoke to my parents','i last called my parents','i talked to my parents','i spoke to my parents'])">Check</button>
+    </div>
+    <div class="feedback" id="fb-st5"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!--  SECTION 6: EXTRA EXAM-STYLE CLOZE (passive focus)     -->
+<!-- ═══════════════════════════════════════════════════════ -->
+
+<div class="section">
+  <div class="section-header">
+    <span class="section-tag">§6</span>
+    <span class="section-title">Bonus — Passive Voice Cloze</span>
+  </div>
+  <p style="font-size:0.88rem;color:#555;margin-bottom:1.2rem;font-style:italic;">This passage focuses on passive constructions — a common exam target. Fill in each blank with the correct passive or active form of the verb in brackets.</p>
+
+  <div class="passage-box" id="passiveCloze">
+    <p>The annual school science fair <sup class="cloze-num">1</sup><input class="cloze-input" id="p1" placeholder="(hold)" style="width:160px"> next week and all Form 3 students <sup class="cloze-num">2</sup><input class="cloze-input" id="p2" placeholder="(invite)" style="width:170px"> to participate. Last year, the competition <sup class="cloze-num">3</sup><input class="cloze-input" id="p3" placeholder="(win)" style="width:150px"> by a team from our school, whose project <sup class="cloze-num">4</sup><input class="cloze-input" id="p4" placeholder="(inspire)" style="width:170px"> by a local environmental issue. Their findings <sup class="cloze-num">5</sup><input class="cloze-input" id="p5" placeholder="(present)" style="width:170px"> at a regional conference shortly after.</p>
+    <br>
+    <p>This year, the theme <sup class="cloze-num">6</sup><input class="cloze-input" id="p6" placeholder="(announce)" style="width:170px"> already and participants <sup class="cloze-num">7</sup><input class="cloze-input" id="p7" placeholder="(encourage)" style="width:180px"> to think creatively. All entries <sup class="cloze-num">8</sup><input class="cloze-input" id="p8" placeholder="(submit)" style="width:165px"> by the end of this month. The winners <sup class="cloze-num">9</sup><input class="cloze-input" id="p9" placeholder="(announce)" style="width:165px"> at the closing ceremony, which <sup class="cloze-num">10</sup><input class="cloze-input" id="p10" placeholder="(broadcast)" style="width:175px"> live on the school website.</p>
+  </div>
+
+  <div class="submit-row">
+    <button class="submit-btn" id="submitPassive" onclick="checkPassive()">Check All Answers</button>
+    <button class="retry-btn" onclick="resetPassive()">Try Again</button>
+  </div>
+  <div class="results-banner" id="passiveResults"></div>
+</div>
+
+</main>
+
+<footer>Marymount Secondary School · S3 ELAN Final Exam Preparation · Tenses &amp; Aspect</footer>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const MCQ_ANSWERS = {
+  mcq1: { correct: 'c', feedback: {
+    a: "❌ <strong>teaches</strong> implies a general fact/habit but ignores the time reference 'since 1990'. When we have an unfinished time period starting in the past, we need the present perfect.",
+    b: "❌ <strong>is teaching</strong> — the present continuous describes a temporary or in-progress action. A 35-year employment is not a temporary situation.",
+    c: "✓ <strong>has taught</strong> — the present perfect is correct here. 'Since 1990' signals an action that began in the past and is still connected to the present. The simple present perfect (not continuous) is preferred because 'teach' here is a repeated/habitual action, not a continuous one.",
+    d: "❌ <strong>taught</strong> — the simple past requires a specific completed time reference ('last year', 'in 1990'). 'Since 1990' indicates the action is still ongoing."
+  }},
+  mcq2: { correct: 'a', feedback: {
+    a: "✓ <strong>had won</strong> — this is indirect speech / reported thought. The original thought was 'we have won' (present perfect), but because the reporting verb 'thought' is past tense, tense shift requires present perfect → past perfect.",
+    b: "❌ <strong>have won</strong> — this would be present perfect, which doesn't match the past-tense context. After 'I thought', we need the past form.",
+    c: "❌ <strong>have been winning</strong> — the continuous form emphasises ongoing process, not a completed result. A sports match has a definite endpoint.",
+    d: "❌ <strong>will have won</strong> — this is future perfect, which makes no sense in a past-tense reporting context."
+  }},
+  mcq3: { correct: 'd', feedback: {
+    a: "❌ <strong>I know</strong> — this is a Type 1 conditional (real present/future). But 'I would have tried to help' uses the past modal, signalling we're in a Type 3 conditional (unreal past).",
+    b: "❌ <strong>I'll know</strong> — future simple in an <em>if</em>-clause is incorrect in standard English. We don't use <em>will</em> in <em>if</em>-clauses.",
+    c: "❌ <strong>I knew</strong> — this is a Type 2 conditional (unreal present/future): 'If I knew now, I would try to help.' But the main clause uses 'would have tried', which is past modal — so the <em>if</em>-clause needs past perfect.",
+    d: "✓ <strong>I'd known</strong> — Type 3 conditional (unreal past). Structure: <em>If + past perfect ... , would have + past participle</em>. The situation is hypothetical and past."
+  }},
+  mcq4: { correct: 'b', feedback: {
+    a: "❌ <strong>was writing</strong> — past continuous suggests an action in progress at a specific past moment. 'Once or twice' implies completed, counted events, not an ongoing activity.",
+    b: "✓ <strong>has written</strong> — present perfect is correct. 'Since she's been living in Athens' is an unfinished time period. 'Once or twice' indicates a specific, countable number of completed actions within that period — which calls for simple present perfect, not continuous.",
+    c: "❌ <strong>has been writing</strong> — present perfect continuous emphasises ongoing activity and duration, not specific completed instances. You wouldn't say 'she has been writing once or twice'.",
+    d: "❌ <strong>had written</strong> — past perfect refers to something completed before another past event. There's no past reference point here."
+  }},
+  mcq5: { correct: 'a', feedback: {
+    a: "✓ <strong>having</strong> — 'we're having' is a contracted present continuous ('we are having'). We use present continuous for future arrangements, especially when the event is scheduled. 'According to the memo' confirms this is a planned arrangement.",
+    b: "❌ <strong>have</strong> — 'we're have' is grammatically impossible. You cannot contract 'are' with 'have' in this structure.",
+    c: "❌ <strong>going have</strong> — 'be going to' requires the full infinitive: 'going to have'. Even then, 'we're going to be having' or 'we're going to have' would be the correct form.",
+    d: "❌ <strong>will have</strong> — 'we're will have' is grammatically impossible. 'Will' cannot follow a contracted 'are'."
+  }}
+};
+
+const ERR_ANSWERS = {
+  eb1: { correct: 'D', feedback: {
+    A: "❌ A ('is') is fine — the simple present correctly describes a habitual state. Look for the tense that doesn't fit the overall context of the sentence.",
+    B: "❌ B ('doesn't say') is fine — another habitual state verb in the simple present.",
+    C: "❌ C ('is being') is actually the error candidate many students pick, but here 'is being very friendly' is valid — it describes a temporary, unusual behaviour (continuous with a behaviour adjective). Keep looking.",
+    D: "✓ D ('has') should be 'is having'. The clue is 'tonight' — a planned future arrangement requires present continuous: <em>'is having a big party tonight'</em>. 'Has a party' implies it is already in progress or a habitual event."
+  }},
+  eb2: { correct: 'A', feedback: {
+    A: "✓ A ('was used to') — error. 'Used to + base verb' expresses a past habit that no longer exists: 'Martin <em>used to smoke</em> a lot'. The form 'was used to' means 'was accustomed to', which requires a gerund: 'was used to smoking'. Either correct to <em>used to smoke</em> or <em>was used to smoking</em>.",
+    B: "❌ B ('was studying') — past continuous correctly describes a background activity in progress during his student years.",
+    C: "❌ C ('has been working') — present perfect continuous correctly describes an activity that started in the past and continues to the present.",
+    D: "❌ D ('hasn't been smoking') — present perfect continuous negative is fine here, showing a changed behaviour."
+  }},
+  eb3: { correct: 'C', feedback: {
+    A: "❌ A ('were slipping') — past continuous is correct. It describes an ongoing action (people kept slipping) at a specific past moment.",
+    B: "❌ B ('had cleaned') — past perfect negative is correct, showing the cleaning had not happened before the slipping.",
+    C: "✓ C ('were knowing') — error. <em>Know</em> is a state verb. State verbs are not used in continuous forms. Correct form: <em>knew</em>. State verbs (know, believe, understand, remember, want…) describe mental states, not actions, so they don't take progressive aspect.",
+    D: "❌ D ('had leaked') — past perfect correctly shows the leaking happened before/caused the cleaning problem."
+  }},
+  eb4: { correct: 'A', feedback: {
+    A: "✓ A ('will make') — error. After time conjunctions like <em>when</em>, we use the present simple (not <em>will</em>) to refer to future time: <em>'When you make a promise…'</em>. This is a general truth/conditional structure.",
+    B: "❌ B ('tell') — simple present is correct for a general truth statement.",
+    C: "❌ C ('will definitely give') — future simple is appropriate in the result clause of this general conditional.",
+    D: "❌ D ('definitely will or won't do') — grammatically acceptable in the result clause."
+  }},
+  eb5: { correct: 'C', feedback: {
+    A: "❌ A ('were entering') — past continuous correctly describes the action in progress when they noticed the sign.",
+    B: "❌ B ('noticed') — simple past is correct for the completed act of noticing.",
+    C: "✓ C ('has put') — error. The main clause is in the past ('noticed', 'were entering'). The sign was put there before the noticing, so we need past perfect: <em>'had put'</em>. Present perfect ('has put') requires a connection to now, which doesn't apply in an entirely past narrative.",
+    D: "❌ D ('said') — simple past is correct."
+  }}
+};
+
+// Passage cloze answers
+const CLOZE_ANSWERS = {
+  c1: ['have contributed','has contributed'],
+  c2: ['are reimagining'],
+  c3: ['are finding','are looking for'],
+  c4: ['designed','has designed'],
+  c5: ['were inspired'],
+  c6: ['incorporated','have incorporated'],
+  c7: ['aims'],
+  c8: ['can enjoy','could enjoy','enjoy'],
+  c9: ['has called'],
+  c10: ['appeals'],
+  c11: ['had designed','designed'],
+  c12: ['hopes','is hoping'],
+  c13: ['will transform']
+};
+
+const CLOZE_FEEDBACK = {
+  c1: 'Present perfect: an action from 1950s that has relevance to today — <em>have contributed</em>.',
+  c2: 'Present continuous: an ongoing/temporary activity happening at present — <em>are reimagining</em>.',
+  c3: 'Present continuous for ongoing search — <em>are finding</em> or <em>are looking for</em>.',
+  c4: 'Simple past: a specific completed event earlier this year — <em>designed</em>.',
+  c5: 'Passive past simple: the designers received inspiration — <em>were inspired</em>.',
+  c6: 'Simple past (active): completed action — <em>incorporated</em>.',
+  c7: 'Simple present: describes the design\'s permanent/general purpose — <em>aims</em>.',
+  c8: 'Modal: <em>can enjoy</em> or <em>could enjoy</em> — expresses possibility/permission.',
+  c9: 'Present perfect: recently completed action with present relevance — <em>has called</em>.',
+  c10: 'Simple present: general/habitual fact — <em>appeals</em>.',
+  c11: 'Past perfect: he designed it before starting his company — <em>had designed</em>.',
+  c12: 'Simple present: general hope/expectation — <em>hopes</em>.',
+  c13: 'Future simple: prediction — <em>will transform</em>.'
+};
+
+// Passive cloze answers
+const PASSIVE_ANSWERS = {
+  p1: ['is being held','will be held','is held'],
+  p2: ['have been invited','are invited','are being invited'],
+  p3: ['was won'],
+  p4: ['was inspired','had been inspired'],
+  p5: ['were presented'],
+  p6: ['has been announced','has already been announced'],
+  p7: ['are encouraged','have been encouraged'],
+  p8: ['must be submitted','should be submitted','are to be submitted','need to be submitted'],
+  p9: ['will be announced'],
+  p10: ['will be broadcast','will be broadcasted']
+};
+
+const PASSIVE_FEEDBACK = {
+  p1: '<em>is being held</em> (present continuous passive for scheduled near-future) or <em>will be held</em> (future passive).',
+  p2: '<em>have been invited</em> (present perfect passive) or <em>are invited</em> (simple present passive).',
+  p3: '<em>was won</em> — simple past passive for a specific completed past event.',
+  p4: '<em>was inspired</em> — simple past passive; the project received inspiration.',
+  p5: '<em>were presented</em> — simple past passive; findings were presented.',
+  p6: '<em>has been announced</em> — present perfect passive; recently completed action with present relevance.',
+  p7: '<em>are encouraged</em> — simple present passive for general instruction.',
+  p8: '<em>must be submitted</em> — modal passive for obligation/requirement.',
+  p9: '<em>will be announced</em> — future passive for a predicted event.',
+  p10: '<em>will be broadcast</em> — future passive.'
+};
+
+// ── STATE ──────────────────────────────────────────────────────────────────────
+let answered = {};
+let totalQ = 0;
+
+function countTotal() {
+  // MCQ: 5, ERR: 5, ST: 5, CLOZE: 13, PASSIVE: 10
+  totalQ = 5 + 5 + 5 + 13 + 10;
+  updateProgress();
+}
+
+function updateProgress() {
+  const done = Object.keys(answered).length;
+  document.getElementById('progressScore').textContent = `${done} / ${totalQ} answered`;
+  const pct = totalQ > 0 ? (done / totalQ) * 100 : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+function markAnswered(qid) {
+  if (!answered[qid]) {
+    answered[qid] = true;
+    updateProgress();
+  }
+}
+
+// ── MCQ LOGIC ─────────────────────────────────────────────────────────────────
+function mcqAnswer(btn, qid, chosen) {
+  const block = document.querySelector(`[data-qid="${qid}"]`);
+  const buttons = block.querySelectorAll('.opt-btn');
+  const fb = document.getElementById(`fb-${qid}`);
+  const data = MCQ_ANSWERS[qid];
+
+  buttons.forEach(b => b.disabled = true);
+
+  const letter = btn.querySelector('.opt-letter').textContent.trim().toLowerCase();
+  if (letter === data.correct) {
+    btn.classList.add('correct');
+    fb.className = 'feedback show correct';
+  } else {
+    btn.classList.add('wrong');
+    fb.className = 'feedback show wrong';
+    // reveal correct
+    buttons.forEach(b => {
+      if (b.querySelector('.opt-letter').textContent.trim().toLowerCase() === data.correct) {
+        b.classList.add('reveal');
+      }
+    });
+  }
+  fb.innerHTML = data.feedback[letter] || data.feedback[data.correct];
+  markAnswered(qid);
+}
+
+// ── ERROR ID LOGIC ────────────────────────────────────────────────────────────
+function errAnswer(btn, qid, chosen) {
+  const block = document.querySelector(`[data-qid="${qid}"]`);
+  const buttons = block.querySelectorAll('.error-opt');
+  const fb = document.getElementById(`fb-${qid}`);
+  const data = ERR_ANSWERS[qid];
+
+  buttons.forEach(b => b.disabled = true);
+
+  if (chosen === data.correct) {
+    btn.classList.add('correct');
+    fb.className = 'feedback show correct';
+  } else {
+    btn.classList.add('wrong');
+    fb.className = 'feedback show wrong';
+    buttons.forEach(b => { if (b.textContent.trim() === data.correct) b.classList.add('reveal'); });
+  }
+  fb.innerHTML = data.feedback[chosen];
+  markAnswered(qid);
+}
+
+// ── SENTENCE TRANSFORM LOGIC ──────────────────────────────────────────────────
+function checkST(qid, acceptedArr) {
+  const inp = document.getElementById(`${qid}-in`);
+  const fb = document.getElementById(`fb-${qid}`);
+  const val = inp.value.trim().toLowerCase().replace(/[.?!]$/, '');
+
+  const correct = acceptedArr.some(a => val === a.toLowerCase());
+
+  inp.disabled = true;
+  document.querySelector(`[data-qid="${qid}"] .check-btn`).disabled = true;
+
+  if (correct) {
+    inp.classList.add('correct');
+    fb.className = 'feedback show correct';
+    fb.textContent = '✓ Correct!';
+  } else {
+    inp.classList.add('wrong');
+    fb.className = 'feedback show wrong';
+    fb.innerHTML = `✗ Not quite. Model answer: <em>${acceptedArr[0]}</em>`;
+  }
+  markAnswered(qid);
+}
+
+// ── CLOZE LOGIC ──────────────────────────────────────────────────────────────
+function normalize(s) { return s.trim().toLowerCase().replace(/['']/g, "'"); }
+
+function checkCloze() {
+  let correct = 0;
+  const total = Object.keys(CLOZE_ANSWERS).length;
+
+  for (const [id, accepted] of Object.entries(CLOZE_ANSWERS)) {
+    const inp = document.getElementById(id);
+    if (!inp) continue;
+    const val = normalize(inp.value);
+    inp.disabled = true;
+    const isCorrect = accepted.some(a => val === normalize(a));
+    inp.classList.remove('correct','wrong');
+    inp.classList.add(isCorrect ? 'correct' : 'wrong');
+    if (isCorrect) correct++;
+    markAnswered('cloze_' + id);
+  }
+
+  document.getElementById('submitCloze').disabled = true;
+  const banner = document.getElementById('clozeResults');
+  banner.className = 'results-banner show';
+
+  let feedbackHtml = `<div class="big-score">${correct} / ${total}</div><p style="margin-top:0.75rem">`;
+  for (const [id, accepted] of Object.entries(CLOZE_ANSWERS)) {
+    const inp = document.getElementById(id);
+    const num = id.replace('c','');
+    const isCorrect = inp && inp.classList.contains('correct');
+    if (!isCorrect) {
+      feedbackHtml += `<strong>(${num})</strong> ${CLOZE_FEEDBACK[id]}<br>`;
+    }
+  }
+  if (correct === total) feedbackHtml += '🎉 Perfect! Every tense form is correct.';
+  feedbackHtml += '</p>';
+  banner.innerHTML = feedbackHtml;
+}
+
+function resetCloze() {
+  for (const id of Object.keys(CLOZE_ANSWERS)) {
+    const inp = document.getElementById(id);
+    if (!inp) continue;
+    inp.value = '';
+    inp.disabled = false;
+    inp.classList.remove('correct','wrong');
+    delete answered['cloze_' + id];
+  }
+  document.getElementById('submitCloze').disabled = false;
+  document.getElementById('clozeResults').className = 'results-banner';
+  updateProgress();
+}
+
+function checkPassive() {
+  let correct = 0;
+  const total = Object.keys(PASSIVE_ANSWERS).length;
+
+  for (const [id, accepted] of Object.entries(PASSIVE_ANSWERS)) {
+    const inp = document.getElementById(id);
+    if (!inp) continue;
+    const val = normalize(inp.value);
+    inp.disabled = true;
+    const isCorrect = accepted.some(a => val === normalize(a));
+    inp.classList.remove('correct','wrong');
+    inp.classList.add(isCorrect ? 'correct' : 'wrong');
+    if (isCorrect) correct++;
+    markAnswered('passive_' + id);
+  }
+
+  document.getElementById('submitPassive').disabled = true;
+  const banner = document.getElementById('passiveResults');
+  banner.className = 'results-banner show';
+
+  let feedbackHtml = `<div class="big-score">${correct} / ${total}</div><p style="margin-top:0.75rem">`;
+  for (const [id, accepted] of Object.entries(PASSIVE_ANSWERS)) {
+    const inp = document.getElementById(id);
+    const num = id.replace('p','');
+    const isCorrect = inp && inp.classList.contains('correct');
+    if (!isCorrect) {
+      feedbackHtml += `<strong>(${num})</strong> ${PASSIVE_FEEDBACK[id]}<br>`;
+    }
+  }
+  if (correct === total) feedbackHtml += '🎉 Excellent — all passive forms correct!';
+  feedbackHtml += '</p>';
+  banner.innerHTML = feedbackHtml;
+}
+
+function resetPassive() {
+  for (const id of Object.keys(PASSIVE_ANSWERS)) {
+    const inp = document.getElementById(id);
+    if (!inp) continue;
+    inp.value = '';
+    inp.disabled = false;
+    inp.classList.remove('correct','wrong');
+    delete answered['passive_' + id];
+  }
+  document.getElementById('submitPassive').disabled = false;
+  document.getElementById('passiveResults').className = 'results-banner';
+  updateProgress();
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+countTotal();
+</script>
+</body>
+</html>

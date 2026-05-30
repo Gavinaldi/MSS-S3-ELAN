@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>S3 ELAN FX — Relative Clauses Review</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Libre+Franklin:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f0eb;
+    --surface: #fdfaf7;
+    --ink: #1e1a16;
+    --mid: #4a4236;
+    --rule: #d8d0c4;
+    --green: #1a5c3a;
+    --orange: #c45c10;
+    --teal: #1a5c55;
+    --gold: #c49c2a;
+    --correct-bg: #e8f5ee;
+    --correct: #1a5c3a;
+    --wrong-bg: #fdf0ea;
+    --wrong: #b84010;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Libre Franklin', sans-serif; background: var(--bg); color: var(--ink); padding-bottom: 5rem; }
+
+  header {
+    background: var(--ink);
+    padding: 3rem 2rem 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .header-stripe {
+    position: absolute; top: 0; left: 0; right: 0; height: 5px;
+    background: repeating-linear-gradient(90deg, var(--green) 0 60px, var(--orange) 60px 120px, var(--teal) 120px 180px);
+  }
+  .h-chip { display: inline-block; background: var(--green); color: white; font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; padding: 0.2rem 0.75rem; border-radius: 20px; margin-bottom: 0.75rem; font-weight: 600; }
+  header h1 { font-family: 'Fraunces', serif; font-size: clamp(2rem, 5vw, 3.2rem); color: white; line-height: 1.05; font-weight: 900; }
+  header h1 .hi { color: var(--gold); font-style: italic; }
+  .h-sub { margin-top: 0.6rem; font-size: 0.88rem; color: #8a8078; font-weight: 300; }
+
+  .bar {
+    position: sticky; top: 0; z-index: 100;
+    background: white; border-bottom: 2px solid var(--rule);
+    padding: 0.65rem 2rem; display: flex; gap: 1rem; align-items: center;
+  }
+  .bl { font-size: 0.7rem; color: var(--gold); letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; white-space: nowrap; }
+  .bt { flex: 1; height: 5px; background: var(--rule); border-radius: 3px; }
+  .bf { height: 100%; background: linear-gradient(90deg, var(--green), var(--teal)); border-radius: 3px; transition: width 0.35s; width: 0%; }
+  .bc { font-size: 0.82rem; color: var(--mid); white-space: nowrap; }
+
+  main { max-width: 880px; margin: 0 auto; padding: 2.5rem 1.5rem; }
+
+  .sec { margin-bottom: 3.5rem; }
+  .sh { display: flex; gap: 0.75rem; align-items: baseline; padding-bottom: 0.5rem; border-bottom: 2px solid var(--green); margin-bottom: 1.75rem; }
+  .sn { font-family: 'Fraunces', serif; font-size: 1.8rem; color: var(--orange); font-weight: 700; line-height: 1; }
+  .st { font-family: 'Fraunces', serif; font-size: 1.1rem; font-weight: 700; color: var(--ink); }
+
+  .card { background: var(--surface); border: 1px solid var(--rule); border-radius: 3px; padding: 1.5rem 1.75rem; margin-bottom: 1.25rem; }
+  .card h3 { font-family: 'Fraunces', serif; font-size: 1rem; color: var(--green); margin-bottom: 0.75rem; font-weight: 700; }
+  .card p, .card li { font-size: 0.93rem; line-height: 1.75; color: var(--mid); }
+  .card ul, .card ol { padding-left: 1.5rem; margin: 0.5rem 0; }
+  .card li { margin-bottom: 0.35rem; }
+  .ex { color: var(--teal); font-style: italic; }
+  .note { background: #f5f9f5; border-left: 3px solid var(--green); padding: 0.6rem 1rem; margin-top: 0.75rem; font-size: 0.87rem; color: var(--mid); border-radius: 0 3px 3px 0; }
+  .warn { background: #fef4ec; border-left: 3px solid var(--orange); padding: 0.6rem 1rem; margin-top: 0.75rem; font-size: 0.87rem; color: var(--mid); border-radius: 0 3px 3px 0; }
+  .badge { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 3px; font-size: 0.78rem; font-weight: 600; margin-right: 0.3rem; }
+  .b-def { background: var(--green); color: white; }
+  .b-nd { background: var(--orange); color: white; }
+  .b-red { background: var(--teal); color: white; }
+
+  table.ref { width: 100%; border-collapse: collapse; margin: 0.75rem 0; font-size: 0.87rem; }
+  table.ref th { background: var(--ink); color: white; padding: 0.4rem 0.75rem; text-align: left; }
+  table.ref td { padding: 0.4rem 0.75rem; border-bottom: 1px solid var(--rule); }
+  table.ref tr:nth-child(even) td { background: var(--bg); }
+
+  .qb { background: var(--surface); border: 1px solid var(--rule); border-radius: 3px; padding: 1.2rem 1.5rem; margin-bottom: 1rem; transition: box-shadow 0.2s; }
+  .qb:hover { box-shadow: 0 2px 14px rgba(0,0,0,0.06); }
+  .qt { font-size: 0.68rem; color: var(--gold); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 0.35rem; font-weight: 600; }
+  .qs { font-size: 0.95rem; line-height: 1.65; margin-bottom: 0.85rem; }
+  .ul { text-decoration: underline; font-weight: 500; }
+  sup.lbl { font-size: 0.62rem; color: var(--gold); font-weight: 700; font-style: normal; }
+
+  .opts { display: flex; flex-direction: column; gap: 0.4rem; }
+  .ob { background: var(--bg); border: 1.5px solid var(--rule); border-radius: 3px; padding: 0.5rem 1rem; text-align: left; cursor: pointer; font-family: 'Libre Franklin', sans-serif; font-size: 0.91rem; color: var(--ink); display: flex; align-items: center; gap: 0.6rem; transition: all 0.15s; }
+  .ob:hover:not(:disabled) { border-color: var(--green); background: #edf5f0; }
+  .ob .ol { font-weight: 700; color: var(--green); min-width: 1.1rem; }
+  .ob.correct { background: var(--correct-bg); border-color: var(--correct); color: var(--correct); }
+  .ob.wrong { background: var(--wrong-bg); border-color: var(--wrong); color: var(--wrong); text-decoration: line-through; }
+  .ob.reveal { background: var(--correct-bg); border-color: var(--correct); color: var(--correct); }
+
+  .er { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.5rem; }
+  .eo { background: var(--bg); border: 1.5px solid var(--rule); border-radius: 3px; padding: 0.35rem 0.85rem; font-family: 'Libre Franklin', sans-serif; font-size: 0.9rem; cursor: pointer; font-weight: 600; transition: all 0.15s; color: var(--ink); }
+  .eo:hover:not(:disabled) { border-color: var(--green); background: #edf5f0; }
+  .eo.correct { background: var(--correct-bg); border-color: var(--correct); color: var(--correct); }
+  .eo.wrong { background: var(--wrong-bg); border-color: var(--wrong); color: var(--wrong); }
+  .eo.reveal { background: var(--correct-bg); border-color: var(--correct); color: var(--correct); }
+
+  .fb { margin-top: 0.65rem; padding: 0.55rem 0.9rem; border-radius: 3px; font-size: 0.87rem; line-height: 1.55; display: none; }
+  .fb.show { display: block; }
+  .fb.correct { background: var(--correct-bg); color: var(--correct); border-left: 3px solid var(--correct); }
+  .fb.wrong { background: var(--wrong-bg); color: var(--wrong); border-left: 3px solid var(--wrong); }
+
+  .tir { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: flex-start; flex-direction: column; }
+  .tir input { width: 100%; border: 1.5px solid var(--rule); background: var(--bg); padding: 0.5rem 0.85rem; font-family: 'Libre Franklin', sans-serif; font-size: 0.94rem; color: var(--ink); border-radius: 3px; transition: border-color 0.15s; }
+  .tir input:focus { outline: none; border-color: var(--green); }
+  .tir input.correct { border-color: var(--correct); background: var(--correct-bg); color: var(--correct); }
+  .tir input.wrong { border-color: var(--wrong); background: var(--wrong-bg); }
+  .chk { background: var(--green); color: white; border: none; padding: 0.45rem 1.1rem; font-family: 'Libre Franklin', sans-serif; font-size: 0.85rem; font-weight: 600; cursor: pointer; border-radius: 3px; transition: background 0.15s; align-self: flex-start; }
+  .chk:hover:not(:disabled) { background: #124429; }
+  .chk:disabled { opacity: 0.4; cursor: default; }
+
+  .sub-row { margin-top: 1rem; display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
+  .sub-btn { background: var(--orange); color: white; border: none; padding: 0.6rem 1.4rem; font-family: 'Fraunces', serif; font-size: 1rem; font-weight: 700; cursor: pointer; border-radius: 3px; transition: background 0.15s; }
+  .sub-btn:hover:not(:disabled) { background: #9a4a0c; }
+  .sub-btn:disabled { opacity: 0.4; cursor: default; }
+  .rst-btn { background: transparent; color: var(--mid); border: 1.5px solid var(--rule); padding: 0.6rem 1.2rem; font-family: 'Libre Franklin', sans-serif; font-size: 0.87rem; cursor: pointer; border-radius: 3px; transition: all 0.15s; }
+  .rst-btn:hover { border-color: var(--green); color: var(--green); }
+  .res-box { background: var(--ink); color: white; border-radius: 3px; padding: 1.25rem 1.5rem; margin-top: 1.25rem; display: none; }
+  .res-box.show { display: block; }
+  .bsc { font-family: 'Fraunces', serif; font-size: 2.2rem; color: var(--gold); }
+  .res-box p { font-size: 0.87rem; color: #aaa; margin-top: 0.6rem; line-height: 1.6; }
+
+  footer { text-align: center; padding: 2rem; font-size: 0.75rem; color: #999; border-top: 1px solid var(--rule); margin-top: 3rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-stripe"></div>
+  <div class="h-chip">S3 ELAN · Final Exam Prep</div>
+  <h1>Relative <span class="hi">Clauses</span></h1>
+  <div class="h-sub">Review notes · Practice exercises · Exam-style sentence joining</div>
+</header>
+
+<div class="bar">
+  <span class="bl">Progress</span>
+  <div class="bt"><div class="bf" id="bf"></div></div>
+  <span class="bc" id="bc">0 / 0 answered</span>
+</div>
+
+<main>
+
+<!-- §1 REVIEW -->
+<div class="sec">
+  <div class="sh"><span class="sn">§1</span><span class="st">Review Notes — Relative Clauses</span></div>
+
+  <div class="card">
+    <h3>What is a relative clause?</h3>
+    <p>A <strong>relative clause</strong> is a type of subordinate clause that modifies a noun (its <em>antecedent</em>). It is introduced by a <strong>relative pronoun</strong> (<em>who, whom, whose, which, that</em>) or a <strong>relative adverb</strong> (<em>where, when, why</em>).</p>
+    <p style="margin-top:0.5rem" class="ex">The professor <strong>who knows five languages</strong> gave a lecture yesterday.</p>
+    <p style="margin-top:0.2rem"><em>who knows five languages</em> is the relative clause; <em>the professor</em> is the antecedent.</p>
+  </div>
+
+  <div class="card">
+    <h3>Defining vs. Non-Defining: The Key Distinction</h3>
+    <p>This is the most important thing to get right. Ask yourself: <em>does the clause tell us WHICH one?</em></p>
+    <div style="margin-top:0.75rem">
+      <p><span class="badge b-def">DEFINING</span> The clause identifies which specific person/thing we mean. Without it, the sentence is incomplete or ambiguous. <strong>No commas.</strong></p>
+      <p class="ex" style="margin:0.4rem 0 0.75rem 0">"The students <strong>who work hard</strong> will pass." (only those who work hard — defining which group)</p>
+      <p><span class="badge b-nd">NON-DEFINING</span> The clause adds extra information about something already identified. Remove it and the sentence still makes complete sense. <strong>Use commas.</strong></p>
+      <p class="ex" style="margin:0.4rem 0 0 0">"The Pacific Ocean, <strong>which covers one-third of Earth's surface</strong>, was formed 200 million years ago." (the Pacific Ocean is already fully identified)</p>
+    </div>
+    <div class="warn">⚠️ <strong>Critical rule:</strong> In non-defining clauses, <em>that</em> is NOT used — only <em>who, whom, which</em>. "The Pacific Ocean, that covers…" is WRONG.</div>
+  </div>
+
+  <div class="card">
+    <h3>Choosing the Right Relative Pronoun</h3>
+    <table class="ref">
+      <tr><th>Antecedent type</th><th>Subject of clause</th><th>Object of clause</th><th>Possessive</th></tr>
+      <tr><td>Person</td><td>who / that*</td><td>who(m) / that* / –</td><td>whose</td></tr>
+      <tr><td>Thing / Animal</td><td>which / that*</td><td>which / that* / –</td><td>whose / of which</td></tr>
+      <tr><td>Place</td><td colspan="2">where (= in/at which)</td><td>–</td></tr>
+      <tr><td>Time</td><td colspan="2">when (= at/in which)</td><td>–</td></tr>
+      <tr><td>Reason</td><td colspan="2">why (= for which)</td><td>–</td></tr>
+    </table>
+    <p style="font-size:0.82rem;color:#888;margin-top:0.4rem">* <em>that</em> is only used in DEFINING clauses.</p>
+    <div class="note">When the relative pronoun is the <strong>object</strong> of the clause, it can be omitted in defining clauses: "The movie <strong>I watched</strong> on Friday" (omitting <em>that/which</em>).</div>
+  </div>
+
+  <div class="card">
+    <h3>Reduced Relative Clauses — Worth 3 Marks in Your Exam</h3>
+    <p>When the relative pronoun is the <strong>subject</strong>, the clause can often be reduced by removing the pronoun + auxiliary and using a participle instead.</p>
+    <p style="margin-top:0.6rem"><span class="badge b-red">Active → -ing</span> Use the present participle for active, ongoing, or habitual meaning.</p>
+    <p class="ex">"The researcher <strong>who has completed</strong> the experiment…" → "The researcher <strong>having completed</strong> the experiment…"</p>
+    <p class="ex">"The candidates <strong>who are waiting</strong> in the lobby…" → "The candidates <strong>waiting</strong> in the lobby…"</p>
+    <p style="margin-top:0.6rem"><span class="badge b-red">Passive → -ed / past participle</span> Use the past participle for passive meaning.</p>
+    <p class="ex">"The letter <strong>which was written</strong> in 1842…" → "The letter <strong>written</strong> in 1842…"</p>
+    <p class="ex">"The Pacific Ocean, <strong>which was formed</strong> 200 million years ago…" → "The Pacific Ocean, <strong>formed</strong> 200 million years ago…"</p>
+    <div class="warn">⚠️ Reduced relatives are NOT used for sudden, unexpected events: "A crash <em>making</em> us turn round" is WRONG for a sudden event. Use the full clause: "A crash <em>that made</em> us turn round."</div>
+  </div>
+
+  <div class="card">
+    <h3>Prepositions with Relative Clauses</h3>
+    <p>When a preposition is needed, in formal writing it goes <em>before</em> the relative pronoun (and <em>that</em> cannot be used). In informal writing, the preposition goes at the end.</p>
+    <p class="ex" style="margin-top:0.5rem">Formal: "The house <strong>in which</strong> I grew up…"</p>
+    <p class="ex">Informal: "The house <strong>which / that</strong> I grew up <strong>in</strong>…" (or omit pronoun: "The house I grew up in…")</p>
+  </div>
+</div>
+
+<!-- §2 MCQ -->
+<div class="sec">
+  <div class="sh"><span class="sn">§2</span><span class="st">Exercise A — Multiple Choice</span></div>
+  <p style="font-size:0.87rem;color:var(--mid);margin-bottom:1.2rem;font-style:italic;">Choose the word or phrase that best completes each sentence.</p>
+
+  <div class="qb" data-qid="r1">
+    <div class="qt">Question 1</div>
+    <div class="qs">The house I grew up <strong>_______________</strong> has been demolished and replaced by an office building.</div>
+    <div class="opts">
+      <button class="ob" onclick="mcq(this,'r1','a')"><span class="ol">a</span> in</button>
+      <button class="ob" onclick="mcq(this,'r1','b')"><span class="ol">b</span> in it</button>
+      <button class="ob" onclick="mcq(this,'r1','c')"><span class="ol">c</span> in that</button>
+      <button class="ob" onclick="mcq(this,'r1','d')"><span class="ol">d</span> in which</button>
+    </div>
+    <div class="fb" id="fb-r1"></div>
+  </div>
+
+  <div class="qb" data-qid="r2">
+    <div class="qt">Question 2</div>
+    <div class="qs">Fieldwork is practical work <strong>_______________</strong> outside the school or office.</div>
+    <div class="opts">
+      <button class="ob" onclick="mcq(this,'r2','a')"><span class="ol">a</span> doing</button>
+      <button class="ob" onclick="mcq(this,'r2','b')"><span class="ol">b</span> done</button>
+      <button class="ob" onclick="mcq(this,'r2','c')"><span class="ol">c</span> which do</button>
+      <button class="ob" onclick="mcq(this,'r2','d')"><span class="ol">d</span> that does</button>
+    </div>
+    <div class="fb" id="fb-r2"></div>
+  </div>
+
+  <div class="qb" data-qid="r3">
+    <div class="qt">Question 3</div>
+    <div class="qs">A letterbox is a narrow opening in a door through <strong>_______________</strong> mail is delivered.</div>
+    <div class="opts">
+      <button class="ob" onclick="mcq(this,'r3','a')"><span class="ol">a</span> it</button>
+      <button class="ob" onclick="mcq(this,'r3','b')"><span class="ol">b</span> that</button>
+      <button class="ob" onclick="mcq(this,'r3','c')"><span class="ol">c</span> which</button>
+      <button class="ob" onclick="mcq(this,'r3','d')"><span class="ol">d</span> where</button>
+    </div>
+    <div class="fb" id="fb-r3"></div>
+  </div>
+
+  <div class="qb" data-qid="r4">
+    <div class="qt">Question 4</div>
+    <div class="qs">I didn't recognize the man who she was talking to <strong>_______________</strong>.</div>
+    <div class="opts">
+      <button class="ob" onclick="mcq(this,'r4','a')"><span class="ol">a</span> him</button>
+      <button class="ob" onclick="mcq(this,'r4','b')"><span class="ol">b</span> her</button>
+      <button class="ob" onclick="mcq(this,'r4','c')"><span class="ol">c</span> his wife</button>
+      <button class="ob" onclick="mcq(this,'r4','d')"><span class="ol">d</span> — (nothing)</button>
+    </div>
+    <div class="fb" id="fb-r4"></div>
+  </div>
+
+  <div class="qb" data-qid="r5">
+    <div class="qt">Question 5</div>
+    <div class="qs">Could you ask those <strong>_______________</strong> outside to make less noise?</div>
+    <div class="opts">
+      <button class="ob" onclick="mcq(this,'r5','a')"><span class="ol">a</span> wait</button>
+      <button class="ob" onclick="mcq(this,'r5','b')"><span class="ol">b</span> waiting</button>
+      <button class="ob" onclick="mcq(this,'r5','c')"><span class="ol">c</span> waited</button>
+      <button class="ob" onclick="mcq(this,'r5','d')"><span class="ol">d</span> to wait</button>
+    </div>
+    <div class="fb" id="fb-r5"></div>
+  </div>
+</div>
+
+<!-- §3 ERROR ID -->
+<div class="sec">
+  <div class="sh"><span class="sn">§3</span><span class="st">Exercise B — Identify the Error</span></div>
+  <p style="font-size:0.87rem;color:var(--mid);margin-bottom:1.2rem;font-style:italic;">One underlined expression (A, B, C or D) must be changed. Which one?</p>
+
+  <div class="qb" data-qid="re1">
+    <div class="qt">Question 6</div>
+    <div class="qs">
+      Her new boyfriend, <span class="ul"><sup class="lbl">A</sup> who's from Denmark</span>, seems nicer than Jordy, <span class="ul"><sup class="lbl">B</sup> who was from Spain</span>, or Graham, <span class="ul"><sup class="lbl">C</sup> that had really long hair</span>, and <span class="ul"><sup class="lbl">D</sup> whom nobody really liked</span>.
+    </div>
+    <div class="er">
+      <button class="eo" onclick="errA(this,'re1','A')">A</button>
+      <button class="eo" onclick="errA(this,'re1','B')">B</button>
+      <button class="eo" onclick="errA(this,'re1','C')">C</button>
+      <button class="eo" onclick="errA(this,'re1','D')">D</button>
+    </div>
+    <div class="fb" id="fb-re1"></div>
+  </div>
+
+  <div class="qb" data-qid="re2">
+    <div class="qt">Question 7</div>
+    <div class="qs">
+      A slot is a narrow opening <span class="ul"><sup class="lbl">A</sup> through which something</span> can be put or a channel <span class="ul"><sup class="lbl">B</sup> into which something</span> fits or <span class="ul"><sup class="lbl">C</sup> along something</span> slides or a position <span class="ul"><sup class="lbl">D</sup> for something</span> in a timetable.
+    </div>
+    <div class="er">
+      <button class="eo" onclick="errA(this,'re2','A')">A</button>
+      <button class="eo" onclick="errA(this,'re2','B')">B</button>
+      <button class="eo" onclick="errA(this,'re2','C')">C</button>
+      <button class="eo" onclick="errA(this,'re2','D')">D</button>
+    </div>
+    <div class="fb" id="fb-re2"></div>
+  </div>
+
+  <div class="qb" data-qid="re3">
+    <div class="qt">Question 8</div>
+    <div class="qs">
+      We had about ten people <span class="ul"><sup class="lbl">A</sup> helping</span> us carry our belongings to a van <span class="ul"><sup class="lbl">B</sup> parked</span> outside when there was a sudden crash <span class="ul"><sup class="lbl">C</sup> making</span> us turn round to find the big mirror <span class="ul"><sup class="lbl">D</sup> lying</span> in pieces on the ground.
+    </div>
+    <div class="er">
+      <button class="eo" onclick="errA(this,'re3','A')">A</button>
+      <button class="eo" onclick="errA(this,'re3','B')">B</button>
+      <button class="eo" onclick="errA(this,'re3','C')">C</button>
+      <button class="eo" onclick="errA(this,'re3','D')">D</button>
+    </div>
+    <div class="fb" id="fb-re3"></div>
+  </div>
+
+  <div class="qb" data-qid="re4">
+    <div class="qt">Question 9</div>
+    <div class="qs">
+      Everyone <span class="ul"><sup class="lbl">A</sup> who was on the committee</span> agreed that we should set aside some of the money <span class="ul"><sup class="lbl">B</sup> we had collected</span> to pay whoever still <span class="ul"><sup class="lbl">C</sup> had to be paid</span> for their work and then we should put all <span class="ul"><sup class="lbl">D</sup> which was left</span> into a savings account.
+    </div>
+    <div class="er">
+      <button class="eo" onclick="errA(this,'re4','A')">A</button>
+      <button class="eo" onclick="errA(this,'re4','B')">B</button>
+      <button class="eo" onclick="errA(this,'re4','C')">C</button>
+      <button class="eo" onclick="errA(this,'re4','D')">D</button>
+    </div>
+    <div class="fb" id="fb-re4"></div>
+  </div>
+</div>
+
+<!-- §4 SENTENCE JOINING — EXAM STYLE -->
+<div class="sec">
+  <div class="sh"><span class="sn">§4</span><span class="st">Exercise C — Sentence Joining (Exam Style)</span></div>
+  <p style="font-size:0.87rem;color:var(--mid);margin-bottom:1.2rem;font-style:italic;">Join the two sentences using a relative clause. Decide: defining or non-defining? Use punctuation where needed. <strong>Reduce the clause where possible for full marks.</strong> Type your complete answer in the box.</p>
+
+  <div class="qb" data-qid="rj1">
+    <div class="qt">Question 10 — 3 marks</div>
+    <div class="qs"><strong>S1:</strong> The professor gave a lecture yesterday.<br><strong>S2:</strong> The professor knows five languages.</div>
+    <div class="tir">
+      <input type="text" id="rj1-in" placeholder="Your joined sentence…">
+      <button class="chk" onclick="chkJ('rj1',['the professor who knows five languages gave a lecture yesterday','the professor that knows five languages gave a lecture yesterday','the professor knowing five languages gave a lecture yesterday'])">Check</button>
+    </div>
+    <div class="fb" id="fb-rj1"></div>
+  </div>
+
+  <div class="qb" data-qid="rj2">
+    <div class="qt">Question 11 — 3 marks</div>
+    <div class="qs"><strong>S1:</strong> The movie was released last week.<br><strong>S2:</strong> I watched the movie on Friday.</div>
+    <div class="tir">
+      <input type="text" id="rj2-in" placeholder="Your joined sentence…">
+      <button class="chk" onclick="chkJ('rj2',['the movie that i watched on friday was released last week','the movie which i watched on friday was released last week','the movie i watched on friday was released last week'])">Check</button>
+    </div>
+    <div class="fb" id="fb-rj2"></div>
+  </div>
+
+  <div class="qb" data-qid="rj3">
+    <div class="qt">Question 12 — 3 marks</div>
+    <div class="qs"><strong>S1:</strong> The researcher has completed the experiment.<br><strong>S2:</strong> The researcher will present the findings tomorrow.</div>
+    <div class="tir">
+      <input type="text" id="rj3-in" placeholder="Your joined sentence…">
+      <button class="chk" onclick="chkJ('rj3',['the researcher who has completed the experiment will present the findings tomorrow','the researcher that has completed the experiment will present the findings tomorrow','the researcher having completed the experiment will present the findings tomorrow','the researcher, having completed the experiment, will present the findings tomorrow'])">Check</button>
+    </div>
+    <div class="fb" id="fb-rj3"></div>
+  </div>
+
+  <div class="qb" data-qid="rj4">
+    <div class="qt">Question 13 — 3 marks</div>
+    <div class="qs"><strong>S1:</strong> The candidates are going to be interviewed.<br><strong>S2:</strong> The candidates are waiting in the lobby.</div>
+    <div class="tir">
+      <input type="text" id="rj4-in" placeholder="Your joined sentence…">
+      <button class="chk" onclick="chkJ('rj4',['the candidates who are going to be interviewed are waiting in the lobby','the candidates that are going to be interviewed are waiting in the lobby','the candidates going to be interviewed are waiting in the lobby','the candidates who are waiting in the lobby are going to be interviewed','the candidates waiting in the lobby are going to be interviewed'])">Check</button>
+    </div>
+    <div class="fb" id="fb-rj4"></div>
+  </div>
+
+  <div class="qb" data-qid="rj5">
+    <div class="qt">Question 14 — 3 marks</div>
+    <div class="qs"><strong>S1:</strong> The Pacific Ocean covers one-third of Earth's surface.<br><strong>S2:</strong> The Pacific Ocean was formed about 200 million years ago.</div>
+    <div class="tir">
+      <input type="text" id="rj5-in" placeholder="Your joined sentence…">
+      <button class="chk" onclick="chkJ('rj5',['the pacific ocean, which was formed about 200 million years ago, covers one-third of earth\'s surface','the pacific ocean, which covers one-third of earth\'s surface, was formed about 200 million years ago','the pacific ocean, formed about 200 million years ago, covers one-third of earth\'s surface','the pacific ocean, formed over 200 million years ago, covers one-third of earth\'s surface','the pacific ocean, covering one-third of earth\'s surface, was formed about 200 million years ago'])">Check</button>
+    </div>
+    <div class="fb" id="fb-rj5"></div>
+  </div>
+</div>
+
+<!-- §5 TRANSFORMATION -->
+<div class="sec">
+  <div class="sh"><span class="sn">§5</span><span class="st">Exercise D — Sentence Transformation</span></div>
+  <p style="font-size:0.87rem;color:var(--mid);margin-bottom:1.2rem;font-style:italic;">Complete the second sentence so it is as similar as possible in meaning to the first, using a relative clause.</p>
+
+  <div class="qb" data-qid="rt1">
+    <div class="qt">Question 15</div>
+    <div class="qs">Betty is derived from the name Elizabeth.<br>→ Elizabeth is the name <strong>_______________</strong></div>
+    <div class="tir">
+      <input type="text" id="rt1-in" placeholder="complete the sentence…">
+      <button class="chk" onclick="chkT('rt1',['from which betty is derived','that betty is derived from','which betty is derived from','betty is derived from'])">Check</button>
+    </div>
+    <div class="fb" id="fb-rt1"></div>
+  </div>
+
+  <div class="qb" data-qid="rt2">
+    <div class="qt">Question 16</div>
+    <div class="qs">Her parents were born in India.<br>→ India is <strong>_______________</strong></div>
+    <div class="tir">
+      <input type="text" id="rt2-in" placeholder="complete the sentence…">
+      <button class="chk" onclick="chkT('rt2',['where her parents were born','the place where her parents were born','the country where her parents were born','the place in which her parents were born'])">Check</button>
+    </div>
+    <div class="fb" id="fb-rt2"></div>
+  </div>
+
+  <div class="qb" data-qid="rt3">
+    <div class="qt">Question 17</div>
+    <div class="qs">I liked Hemingway's short stories best.<br>→ Hemingway is the author <strong>_______________</strong></div>
+    <div class="tir">
+      <input type="text" id="rt3-in" placeholder="complete the sentence…">
+      <button class="chk" onclick="chkT('rt3',['whose short stories i liked best','whose short stories i liked the best'])">Check</button>
+    </div>
+    <div class="fb" id="fb-rt3"></div>
+  </div>
+
+  <div class="qb" data-qid="rt4">
+    <div class="qt">Question 18</div>
+    <div class="qs">He talked about humanism during the first lecture.<br>→ I was at the first lecture, <strong>_______________</strong></div>
+    <div class="tir">
+      <input type="text" id="rt4-in" placeholder="complete the sentence…">
+      <button class="chk" onclick="chkT('rt4',['during which he talked about humanism','when he talked about humanism','where he talked about humanism','in which he talked about humanism'])">Check</button>
+    </div>
+    <div class="fb" id="fb-rt4"></div>
+  </div>
+</div>
+
+</main>
+<footer>Marymount Secondary School · S3 ELAN Final Exam Preparation · Relative Clauses</footer>
+
+<script>
+const MCQD = {
+  r1:{ans:'a',fb:{a:'✓ <strong>in</strong> — the relative pronoun is omitted (defining clause, object position). "The house [which] I grew up in" — the preposition stays at the end. OR the more formal "in which" (d) is also acceptable, but (a) is the most natural answer shown.',b:'❌ "in it" — you cannot use both a relative pronoun/gap AND a pronoun (it) to refer to the antecedent. Use one or the other.',c:'❌ "in that" — prepositions cannot precede <em>that</em> in relative clauses.',d:'❌ "in which" is grammatically correct and formal, but the answer choices show (a) is the intended answer since the relative pronoun is omitted here. Both (a) and (d) are valid in real life — if both appear, the more natural omission wins.'}},
+  r2:{ans:'b',fb:{a:'❌ "doing" — if used as a reduced relative, active -ing implies the work is doing something. But fieldwork is work that is <em>done</em> (passive), not work that is <em>doing</em> things.',b:'✓ <strong>done</strong> — reduced relative clause with passive past participle. Full form: "fieldwork [which is] done outside the school or office". The passive participle shows that fieldwork receives the action.',c:'❌ "which do" — the verb should agree with "work" (singular): "which does". Also semantically odd — work doesn\'t perform actions.',d:'❌ "that does" — same semantic issue as (c).'}},
+  r3:{ans:'c',fb:{a:'❌ "through it" — you cannot use a pronoun (it) alongside the relative clause to refer to the antecedent. Choose one.',b:'❌ "through that" — prepositions cannot come before <em>that</em> in relative clauses. "Through which" or "that… through" (preposition at end) are the only options.',c:'✓ <strong>which</strong> — the preposition "through" has already been placed before the relative pronoun, so we need <em>which</em>. "A door through <em>which</em> mail is delivered" is correct formal style.',d:'❌ "where" — <em>where</em> is used for places generally, not for specific slots or openings described structurally. The structure here needs "through which" (describing passage through an opening).'}},
+  r4:{ans:'d',fb:{a:'❌ "him" — pronoun repetition. When a relative pronoun is used (who), you cannot also add the pronoun it replaces (him).',b:'❌ "her" — same issue; "her" would refer to the woman (wrong referent), and it\'s still a redundant pronoun.',c:'❌ "his wife" — wrong referent and structure.',d:'✓ <strong>— (nothing)</strong> — the relative pronoun "who" in the relative clause is acting as the object of "talking to". In this case, the pronoun can simply be omitted: "the man she was talking to". No extra word is needed.'}},
+  r5:{ans:'b',fb:{a:'❌ "those wait" — a bare verb cannot follow the noun/pronoun directly without a relative clause or participle.',b:'✓ <strong>waiting</strong> — reduced relative clause: "those [who are] waiting outside". The present participle replaces "who are" in the full form.',c:'❌ "those waited" — past participle would imply a passive meaning: "those who were waited [upon]" — different and unusual meaning.',d:'❌ "those to wait" — an infinitive here would mean "those who are supposed to wait" (prospective meaning), which doesn\'t fit the context of people already outside.'}}
+};
+
+const ERRD = {
+  re1:{ans:'C',fb:{A:'❌ A ("who\'s from Denmark") — correct. Non-defining clause about a person uses <em>who</em>. ✓',B:'❌ B ("who was from Spain") — correct. Non-defining clause about a person uses <em>who</em>. ✓',C:'✓ C ("that had really long hair") — error. In a NON-DEFINING relative clause, <em>that</em> is NEVER used. Correct: "Graham, <strong>who</strong> had really long hair". The commas signal this is non-defining.',D:'❌ D ("whom nobody really liked") — correct. <em>Whom</em> is used when the relative pronoun is the object of the clause. ✓'}},
+  re2:{ans:'C',fb:{A:'❌ A ("through which something") — correct. Preposition + <em>which</em> in formal style. ✓',B:'❌ B ("into which something") — correct. Same pattern. ✓',C:'✓ C ("along something") — error. The relative pronoun is missing! Correct: "along <strong>which</strong> something slides". Compare with A and B — all three need "preposition + which".',D:'❌ D ("for something") — correct in this context. ✓'}},
+  re3:{ans:'C',fb:{A:'❌ A ("helping") — correct. Reduced relative (active -ing) for an ongoing activity: "ten people [who were] helping us". ✓',B:'❌ B ("parked") — correct. Reduced relative (passive past participle): "a van [which was] parked outside". ✓',C:'✓ C ("making") — error. Reduced relative clauses are NOT used for sudden, unexpected events. "A sudden crash making us turn round" is wrong because the crash is instantaneous, not ongoing. Correct: "a crash <strong>that made</strong> us turn round" (full defining relative clause).',D:'❌ D ("lying") — correct. Reduced relative (active -ing, ongoing state): "the mirror [which was] lying in pieces". ✓'}},
+  re4:{ans:'D',fb:{A:'❌ A ("who was on the committee") — correct. Defining clause with <em>who</em>. ✓',B:'❌ B ("we had collected") — correct. Object relative clause with pronoun omitted: "the money [that] we had collected". ✓',C:'❌ C ("had to be paid") — correct, within the "whoever" clause. ✓',D:'✓ D ("which was left") — error. After quantifier expressions ("all"), we use <em>that</em>, not <em>which</em>: "all <strong>that</strong> was left". This is a key rule: quantifiers used as pronouns (all, everything, something, nothing, the only, the first…) take <em>that</em>, not <em>which</em>.'}}
+};
+
+let answered = {};
+const TOTAL = 5+4+5+4;
+
+function upd(){
+  const d=Object.keys(answered).length;
+  document.getElementById('bc').textContent=`${d} / ${TOTAL} answered`;
+  document.getElementById('bf').style.width=(d/TOTAL*100)+'%';
+}
+function mark(id){if(!answered[id]){answered[id]=true;upd();}}
+function norm(s){return s.trim().toLowerCase().replace(/['']/g,"'").replace(/[.?!]$/,'');}
+
+function mcq(btn,qid,chosen){
+  const block=btn.closest('[data-qid]');
+  block.querySelectorAll('.ob').forEach(b=>b.disabled=true);
+  const fb=document.getElementById('fb-'+qid);
+  const d=MCQD[qid];
+  const letter=btn.querySelector('.ol').textContent.trim().toLowerCase();
+  if(letter===d.ans){btn.classList.add('correct');fb.className='fb show correct';}
+  else{
+    btn.classList.add('wrong');fb.className='fb show wrong';
+    block.querySelectorAll('.ob').forEach(b=>{if(b.querySelector('.ol').textContent.trim().toLowerCase()===d.ans)b.classList.add('reveal');});
+  }
+  fb.innerHTML=d.fb[letter]||d.fb[d.ans];
+  mark(qid);
+}
+
+function errA(btn,qid,chosen){
+  const block=btn.closest('[data-qid]');
+  block.querySelectorAll('.eo').forEach(b=>b.disabled=true);
+  const fb=document.getElementById('fb-'+qid);
+  const d=ERRD[qid];
+  if(chosen===d.ans){btn.classList.add('correct');fb.className='fb show correct';}
+  else{
+    btn.classList.add('wrong');fb.className='fb show wrong';
+    block.querySelectorAll('.eo').forEach(b=>{if(b.textContent.trim()===d.ans)b.classList.add('reveal');});
+  }
+  fb.innerHTML=d.fb[chosen];
+  mark(qid);
+}
+
+function chkJ(qid,accepted){
+  const inp=document.getElementById(qid+'-in');
+  const fb=document.getElementById('fb-'+qid);
+  const val=norm(inp.value);
+  const ok=accepted.some(a=>val===norm(a));
+  inp.disabled=true;
+  inp.closest('.qb').querySelector('.chk').disabled=true;
+  if(ok){
+    inp.classList.add('correct');fb.className='fb show correct';
+    fb.innerHTML='✓ Correct! '+getFeedbackJ(qid,val);
+  } else {
+    inp.classList.add('wrong');fb.className='fb show wrong';
+    fb.innerHTML=`✗ Not quite. Model answer: <em>${accepted[0]}</em><br>${getFeedbackJ(qid,null)}`;
+  }
+  mark(qid);
+}
+
+function getFeedbackJ(qid,val){
+  const hints={
+    rj1:'Defining clause (we need to know <em>which</em> professor). Both "who knows" and reduced "knowing" are acceptable. No commas.',
+    rj2:'Defining clause — we identify the movie by saying I watched it on Friday. The pronoun can be omitted: "The movie I watched on Friday". Reduced form is available since it\'s object position.',
+    rj3:'Defining clause. The researcher is identified by who has completed the experiment. <em>Reduced form</em>: "having completed the experiment" replaces "who has completed".',
+    rj4:'Defining clause. Either sentence can provide the relative clause. Reduced forms: "going to be interviewed" / "waiting in the lobby".',
+    rj5:'NON-DEFINING clause — the Pacific Ocean is already uniquely identified. Commas are required. Use <em>which</em>, not <em>that</em>. Reduced forms: "formed 200 million years ago" / "covering one-third of Earth\'s surface".'
+  };
+  return hints[qid]||'';
+}
+
+function chkT(qid,accepted){
+  const inp=document.getElementById(qid+'-in');
+  const fb=document.getElementById('fb-'+qid);
+  const val=norm(inp.value);
+  const ok=accepted.some(a=>val===norm(a));
+  inp.disabled=true;
+  inp.closest('.qb').querySelector('.chk').disabled=true;
+  if(ok){inp.classList.add('correct');fb.className='fb show correct';fb.textContent='✓ Correct!';}
+  else{inp.classList.add('wrong');fb.className='fb show wrong';fb.innerHTML=`✗ Model answer: <em>${accepted[0]}</em>`;}
+  mark(qid);
+}
+
+upd();
+</script>
+</body>
+</html>

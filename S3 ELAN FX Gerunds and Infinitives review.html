@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>S3 ELAN FX — Gerunds &amp; Infinitives Review</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f0ede8;
+    --surface: #faf8f4;
+    --ink: #1c1c28;
+    --mid: #4a4a5a;
+    --rule: #d4cfc5;
+    --accent: #1d4e6e;
+    --accent2: #7a3b1e;
+    --gold: #c8922a;
+    --correct-bg: #eaf4ec;
+    --correct: #256b38;
+    --wrong-bg: #fdecea;
+    --wrong: #b52a2a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; padding-bottom: 5rem; }
+
+  header {
+    background: var(--accent);
+    color: white;
+    padding: 3rem 2rem 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  header::after {
+    content: 'G&I';
+    position: absolute;
+    right: 2rem; bottom: -0.5rem;
+    font-family: 'DM Serif Display', serif;
+    font-size: 8rem;
+    color: rgba(255,255,255,0.06);
+    line-height: 1;
+    pointer-events: none;
+  }
+  .hdr-tag { font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: #7eb8d9; margin-bottom: 0.5rem; }
+  header h1 { font-family: 'DM Serif Display', serif; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; }
+  header h1 em { color: var(--gold); font-style: italic; }
+  .hdr-sub { margin-top: 0.6rem; font-size: 0.9rem; color: #a8c8de; }
+
+  .sticky-bar {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--ink);
+    padding: 0.6rem 2rem;
+    display: flex; gap: 1rem; align-items: center;
+  }
+  .bar-label { font-size: 0.7rem; color: #888; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; }
+  .bar-track { flex: 1; height: 5px; background: #333; border-radius: 3px; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, var(--gold), #e8c060); border-radius: 3px; transition: width 0.35s; width: 0%; }
+  .bar-count { font-size: 0.82rem; color: #bbb; white-space: nowrap; }
+
+  main { max-width: 880px; margin: 0 auto; padding: 2.5rem 1.5rem; }
+
+  .sec { margin-bottom: 3.5rem; }
+  .sec-head { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.75rem; }
+  .sec-num { font-family: 'DM Serif Display', serif; font-size: 2rem; color: var(--gold); line-height: 1; }
+  .sec-title { font-family: 'DM Serif Display', serif; font-size: 1.2rem; color: var(--ink); border-bottom: 2px solid var(--accent); padding-bottom: 0.25rem; flex: 1; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--accent);
+    border-radius: 3px;
+    padding: 1.5rem 1.75rem;
+    margin-bottom: 1.25rem;
+  }
+  .card h3 { font-family: 'DM Serif Display', serif; font-size: 1.05rem; color: var(--accent); margin-bottom: 0.75rem; }
+  .card p, .card li { font-size: 0.94rem; line-height: 1.75; color: var(--mid); }
+  .card ul, .card ol { padding-left: 1.5rem; margin: 0.5rem 0; }
+  .card li { margin-bottom: 0.3rem; }
+  .ex { color: var(--accent2); font-style: italic; }
+  .note { background: #fff9ec; border-left: 3px solid var(--gold); padding: 0.6rem 1rem; margin-top: 0.75rem; font-size: 0.87rem; border-radius: 0 3px 3px 0; color: var(--mid); }
+  .pill-list { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.6rem 0; }
+  .pill { background: var(--accent); color: white; padding: 0.2rem 0.7rem; border-radius: 20px; font-size: 0.82rem; font-weight: 500; }
+  .pill.red { background: var(--accent2); }
+  .pill.gold { background: var(--gold); }
+
+  /* TWO-COL TABLE */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 0.75rem 0; }
+  .col-box { background: var(--bg); border-radius: 3px; padding: 0.75rem 1rem; }
+  .col-box h4 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); margin-bottom: 0.5rem; font-weight: 600; }
+  .col-box ul { padding-left: 1.2rem; }
+  .col-box li { font-size: 0.87rem; color: var(--mid); margin-bottom: 0.25rem; }
+  @media (max-width: 560px) { .two-col { grid-template-columns: 1fr; } }
+
+  /* Q BLOCKS */
+  .qb {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 1.2rem 1.5rem;
+    margin-bottom: 1rem;
+    transition: box-shadow 0.2s;
+  }
+  .qb:hover { box-shadow: 0 2px 14px rgba(0,0,0,0.06); }
+  .q-tag { font-size: 0.68rem; color: var(--gold); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 0.35rem; }
+  .q-text { font-size: 0.96rem; line-height: 1.65; margin-bottom: 0.85rem; }
+
+  .opts { display: flex; flex-direction: column; gap: 0.4rem; }
+  .ob {
+    background: var(--bg); border: 1.5px solid var(--rule); border-radius: 3px;
+    padding: 0.5rem 1rem; text-align: left; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: 0.91rem; color: var(--ink);
+    display: flex; align-items: center; gap: 0.6rem; transition: all 0.15s;
+  }
+  .ob:hover:not(:disabled) { border-color: var(--accent); background: #e8f0f7; }
+  .ob .ol { font-weight: 700; color: var(--accent); min-width: 1.1rem; }
+  .ob.correct { background: var(--correct-bg); border-color: var(--correct); color: var(--correct); }
+  .ob.wrong { background: var(--wrong-bg); border-color: var(--wrong); color: var(--wrong); text-decoration: line-through; }
+  .ob.reveal { background: var(--correct-bg); border-color: var(--correct); color: var(--correct); }
+
+  .err-row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.5rem; }
+  .eo {
+    background: var(--bg); border: 1.5px solid var(--rule); border-radius: 3px;
+    padding: 0.35rem 0.85rem; font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+    cursor: pointer; font-weight: 600; transition: all 0.15s; color: var(--ink);
+  }
+  .eo:hover:not(:disabled) { border-color: var(--accent); background: #e8f0f7; }
+  .eo.correct { background: var(--correct-bg); border-color: var(--correct); color: var(--correct); }
+  .eo.wrong { background: var(--wrong-bg); border-color: var(--wrong); color: var(--wrong); }
+  .eo.reveal { background: var(--correct-bg); border-color: var(--correct); color: var(--correct); }
+
+  .ul-key { text-decoration: underline; font-weight: 500; }
+  sup.lbl { font-size: 0.62rem; color: var(--gold); font-weight: 700; font-style: normal; }
+
+  .fb { margin-top: 0.65rem; padding: 0.55rem 0.9rem; border-radius: 3px; font-size: 0.87rem; line-height: 1.55; display: none; }
+  .fb.show { display: block; }
+  .fb.correct { background: var(--correct-bg); color: var(--correct); border-left: 3px solid var(--correct); }
+  .fb.wrong { background: var(--wrong-bg); color: var(--wrong); border-left: 3px solid var(--wrong); }
+
+  /* TEXT INPUT */
+  .ti-row { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; }
+  .ti-row input {
+    flex: 1; min-width: 160px;
+    border: 1.5px solid var(--rule); background: var(--bg);
+    padding: 0.45rem 0.75rem; font-family: 'DM Sans', sans-serif;
+    font-size: 0.94rem; color: var(--ink); border-radius: 3px; transition: border-color 0.15s;
+  }
+  .ti-row input:focus { outline: none; border-color: var(--accent); }
+  .ti-row input.correct { border-color: var(--correct); background: var(--correct-bg); color: var(--correct); }
+  .ti-row input.wrong { border-color: var(--wrong); background: var(--wrong-bg); }
+  .chk {
+    background: var(--accent); color: white; border: none;
+    padding: 0.45rem 1rem; font-family: 'DM Sans', sans-serif; font-size: 0.85rem;
+    font-weight: 500; cursor: pointer; border-radius: 3px; transition: background 0.15s;
+  }
+  .chk:hover:not(:disabled) { background: #163d56; }
+  .chk:disabled { opacity: 0.4; cursor: default; }
+
+  /* PASSAGE CLOZE */
+  .pbox {
+    background: var(--surface); border: 1px solid var(--rule);
+    padding: 1.5rem 1.75rem; font-size: 0.95rem; line-height: 1.9; border-radius: 3px; margin-bottom: 1rem;
+  }
+  .ci {
+    display: inline-block; border: none; border-bottom: 2px solid var(--gold);
+    background: transparent; font-family: 'DM Sans', sans-serif; font-size: 0.94rem;
+    color: var(--ink); width: 130px; text-align: center; padding: 0 0.2rem;
+    margin: 0 0.1rem; transition: border-color 0.15s;
+  }
+  .ci:focus { outline: none; border-color: var(--accent); }
+  .ci.correct { border-color: var(--correct); color: var(--correct); }
+  .ci.wrong { border-color: var(--wrong); color: var(--wrong); }
+  .cn { font-size: 0.73rem; vertical-align: super; color: var(--gold); font-weight: 700; }
+
+  .sub-row { margin-top: 1rem; display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
+  .sub-btn {
+    background: var(--accent2); color: white; border: none;
+    padding: 0.6rem 1.4rem; font-family: 'DM Serif Display', serif; font-size: 1rem;
+    cursor: pointer; border-radius: 3px; transition: background 0.15s;
+  }
+  .sub-btn:hover:not(:disabled) { background: #5c2b14; }
+  .sub-btn:disabled { opacity: 0.4; cursor: default; }
+  .rst-btn {
+    background: transparent; color: var(--mid); border: 1.5px solid var(--rule);
+    padding: 0.6rem 1.2rem; font-family: 'DM Sans', sans-serif; font-size: 0.87rem;
+    cursor: pointer; border-radius: 3px; transition: all 0.15s;
+  }
+  .rst-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .result-box { background: var(--ink); color: white; border-radius: 3px; padding: 1.25rem 1.5rem; margin-top: 1.25rem; display: none; }
+  .result-box.show { display: block; }
+  .big-sc { font-family: 'DM Serif Display', serif; font-size: 2.2rem; color: var(--gold); }
+  .result-box p { font-size: 0.88rem; color: #aaa; margin-top: 0.6rem; line-height: 1.6; }
+
+  footer { text-align: center; padding: 2rem; font-size: 0.75rem; color: #999; border-top: 1px solid var(--rule); margin-top: 3rem; letter-spacing: 0.05em; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hdr-tag">S3 ELAN · Final Exam Preparation</div>
+  <h1>Gerunds <em>&amp;</em> Infinitives</h1>
+  <div class="hdr-sub">Review notes · Practice exercises · Exam-style questions</div>
+</header>
+
+<div class="sticky-bar">
+  <span class="bar-label">Progress</span>
+  <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
+  <span class="bar-count" id="barCount">0 / 0 answered</span>
+</div>
+
+<main>
+
+<!-- §1 REVIEW -->
+<div class="sec">
+  <div class="sec-head">
+    <span class="sec-num">§1</span>
+    <span class="sec-title">Review Notes — Gerunds &amp; Infinitives</span>
+  </div>
+
+  <div class="card">
+    <h3>What are they?</h3>
+    <p>A <strong>gerund</strong> is the <em>-ing</em> form of a verb used as a noun. An <strong>infinitive</strong> is the base verb, usually with <em>to</em>. Both can function as the subject or object of a sentence.</p>
+    <p style="margin-top:0.6rem" class="ex">Swimming is good exercise. (gerund as subject) / She wants to swim. (infinitive as object)</p>
+    <div class="note">The key challenge: after certain verbs or expressions, English requires either a gerund OR an infinitive — not both. Choosing the wrong one is a common error in the exam.</div>
+  </div>
+
+  <div class="card">
+    <h3>Verbs followed by GERUND only</h3>
+    <p>These verbs must be followed by the <em>-ing</em> form. Using an infinitive after them is incorrect.</p>
+    <div class="pill-list">
+      <span class="pill">admit</span><span class="pill">avoid</span><span class="pill">consider</span><span class="pill">deny</span><span class="pill">enjoy</span><span class="pill">finish</span><span class="pill">imagine</span><span class="pill">keep</span><span class="pill">mind</span><span class="pill">miss</span><span class="pill">practise</span><span class="pill">risk</span><span class="pill">suggest</span><span class="pill">can't help</span><span class="pill">can't stand</span>
+    </div>
+    <p class="ex">"She denied <strong>stealing</strong> the money." (not <em>to steal</em>)</p>
+    <p class="ex">"I enjoy <strong>reading</strong> on the ferry." (not <em>to read</em>)</p>
+  </div>
+
+  <div class="card">
+    <h3>Verbs followed by INFINITIVE only</h3>
+    <p>These verbs must be followed by <em>to + base verb</em>.</p>
+    <div class="pill-list">
+      <span class="pill red">afford</span><span class="pill red">agree</span><span class="pill red">aim</span><span class="pill red">arrange</span><span class="pill red">decide</span><span class="pill red">expect</span><span class="pill red">fail</span><span class="pill red">hope</span><span class="pill red">manage</span><span class="pill red">offer</span><span class="pill red">plan</span><span class="pill red">pretend</span><span class="pill red">promise</span><span class="pill red">refuse</span><span class="pill red">seem</span><span class="pill red">want</span><span class="pill red">wish</span>
+    </div>
+    <p class="ex">"He refused <strong>to help</strong>." (not <em>helping</em>)</p>
+    <p class="ex">"She managed <strong>to escape</strong>." (not <em>escaping</em>)</p>
+  </div>
+
+  <div class="card">
+    <h3>Verbs that take BOTH — with meaning change</h3>
+    <p>These important verbs change meaning depending on which form follows. Exam questions often test these directly.</p>
+    <div class="two-col">
+      <div class="col-box">
+        <h4>remember</h4>
+        <ul>
+          <li><em>remember + gerund</em> = recall a past event<br><span class="ex">"I remember meeting her." (memory)</span></li>
+          <li><em>remember + infinitive</em> = remember to do sth (duty)<br><span class="ex">"Remember to lock the door." (instruction)</span></li>
+        </ul>
+      </div>
+      <div class="col-box">
+        <h4>forget</h4>
+        <ul>
+          <li><em>forget + gerund</em> = forget a past event<br><span class="ex">"I'll never forget visiting Paris."</span></li>
+          <li><em>forget + infinitive</em> = fail to do sth<br><span class="ex">"Don't forget to call me."</span></li>
+        </ul>
+      </div>
+      <div class="col-box">
+        <h4>stop</h4>
+        <ul>
+          <li><em>stop + gerund</em> = cease doing sth<br><span class="ex">"She stopped smoking." (quit)</span></li>
+          <li><em>stop + infinitive</em> = pause in order to do sth<br><span class="ex">"She stopped to smoke." (took a break)</span></li>
+        </ul>
+      </div>
+      <div class="col-box">
+        <h4>try</h4>
+        <ul>
+          <li><em>try + gerund</em> = experiment with sth<br><span class="ex">"Try adding less salt."</span></li>
+          <li><em>try + infinitive</em> = attempt to do sth<br><span class="ex">"She tried to open the window."</span></li>
+        </ul>
+      </div>
+    </div>
+    <p style="margin-top:0.5rem">Also: <strong>mean, regret, go on, like, love, hate, prefer</strong> — look these up and note their patterns.</p>
+  </div>
+
+  <div class="card">
+    <h3>Verbs + Object + Infinitive</h3>
+    <p>Some verbs take a noun/pronoun object <em>before</em> the infinitive.</p>
+    <div class="pill-list">
+      <span class="pill gold">advise sb to</span><span class="pill gold">allow sb to</span><span class="pill gold">ask sb to</span><span class="pill gold">encourage sb to</span><span class="pill gold">expect sb to</span><span class="pill gold">force sb to</span><span class="pill gold">invite sb to</span><span class="pill gold">persuade sb to</span><span class="pill gold">remind sb to</span><span class="pill gold">tell sb to</span><span class="pill gold">want sb to</span><span class="pill gold">warn sb not to</span>
+    </div>
+    <p class="ex">"She reminded <strong>me</strong> to bring my passport." (not <em>reminded to bring</em>)</p>
+    <div class="note">⚠️ <strong>Common error:</strong> "He refused me to help" — WRONG. <em>Refuse</em> is not in this category. Correct: "He refused <strong>to help</strong>" or "He refused <strong>to help me</strong>".</div>
+  </div>
+
+  <div class="card">
+    <h3>After prepositions — always GERUND</h3>
+    <p>When a verb follows a preposition, it must be a gerund.</p>
+    <p class="ex">"She is good <strong>at organising</strong> events."</p>
+    <p class="ex">"He was accused <strong>of cheating</strong>."</p>
+    <p class="ex">"Instead <strong>of complaining</strong>, do something."</p>
+    <div class="note">The phrase <em>the importance <strong>of</strong> keeping...</em> — the preposition 'of' forces a gerund: <em>keeping</em>, not <em>to keep</em>.</div>
+  </div>
+
+  <div class="card">
+    <h3>Gerund as Subject</h3>
+    <p>When a gerund is the subject of a sentence, it is singular and can be replaced by a formal infinitive beginning with <em>It is … to …</em></p>
+    <p class="ex"><strong>Finding</strong> a place to park is sometimes hard.</p>
+    <p class="ex">= It is sometimes hard <strong>to find</strong> a place to park.</p>
+    <p style="margin-top:0.5rem" class="ex"><strong>Keeping</strong> all these old files is really unnecessary.</p>
+    <p class="ex">= Is it really necessary <strong>to keep</strong> all these old files?</p>
+  </div>
+
+  <div class="card">
+    <h3>Bare Infinitives — Base Verb Without "to"</h3>
+    <p>A <strong>bare infinitive</strong> is the base form of a verb used without <em>to</em>. It is required in several specific structures that the exam tests directly.</p>
+    <div class="two-col" style="margin-top:0.75rem">
+      <div class="col-box">
+        <h4>Modal verbs</h4>
+        <p style="font-size:0.86rem;color:var(--mid);">All modals (<em>can, will, must, should, may, might, could, would, shall</em>) are followed by the bare infinitive — never <em>to</em>.</p>
+        <p class="ex" style="margin-top:0.4rem;font-size:0.86rem">"We must <strong>recognise</strong> this." ✓<br>"We must <strong>to recognise</strong> this." ✗</p>
+      </div>
+      <div class="col-box">
+        <h4>had better / would rather</h4>
+        <p style="font-size:0.86rem;color:var(--mid);"><em>Had better</em> (strong advice) and <em>would rather</em> (preference) both take the bare infinitive.</p>
+        <p class="ex" style="margin-top:0.4rem;font-size:0.86rem">"You had better <strong>leave</strong> now." ✓<br>"I'd rather <strong>walk</strong>." ✓</p>
+      </div>
+      <div class="col-box">
+        <h4>Causative: make / let</h4>
+        <p style="font-size:0.86rem;color:var(--mid);"><em>Make</em> + object + bare infinitive (force/cause). <em>Let</em> + object + bare infinitive (allow/permit). Never use <em>to</em> after these.</p>
+        <p class="ex" style="margin-top:0.4rem;font-size:0.86rem">"Poor skills make a team <strong>fail</strong>." ✓<br>"Let an employee <strong>negotiate</strong>." ✓</p>
+      </div>
+      <div class="col-box">
+        <h4>help + (object) + infinitive</h4>
+        <p style="font-size:0.86rem;color:var(--mid);"><em>Help</em> accepts both bare and <em>to</em>-infinitive, but the bare form is preferred — it is more direct and action-focused.</p>
+        <p class="ex" style="margin-top:0.4rem;font-size:0.86rem">"Help employees <strong>develop</strong> skills." ✓ (preferred)<br>"Help employees <strong>to develop</strong> skills." ✓ (also correct)</p>
+      </div>
+    </div>
+    <div class="two-col" style="margin-top:0rem">
+      <div class="col-box">
+        <h4>Perception verbs + object</h4>
+        <p style="font-size:0.86rem;color:var(--mid);"><em>See, hear, watch, notice, feel</em> + object take either a bare infinitive (completed action) or <em>-ing</em> (action in progress).</p>
+        <p class="ex" style="margin-top:0.4rem;font-size:0.86rem">"Watch employees <strong>shrink</strong> away." ✓ (bare inf — habitual)<br>"I saw him <strong>leaving</strong> the office." ✓ (-ing — in progress)</p>
+      </div>
+      <div class="col-box">
+        <h4>tend to / used to / etc.</h4>
+        <p style="font-size:0.86rem;color:var(--mid);">After <em>tend to, used to, be about to</em> — the <em>to</em> belongs to the first verb. The verb that follows is the bare form.</p>
+        <p class="ex" style="margin-top:0.4rem;font-size:0.86rem">"Employees tend to <strong>struggle</strong>." ✓<br>Here <em>to</em> is part of <em>tend to</em> — <em>struggle</em> is bare.</p>
+      </div>
+    </div>
+    <div class="note">⚠️ <strong>The most common error:</strong> writing <em>to</em> after a modal or causative verb. "She made him <em>to leave</em>" and "You must <em>to go</em>" are both wrong. When in doubt, ask: is there a modal or <em>make/let/watch/help/had better/would rather</em> before the verb?</div>
+  </div>
+</div>
+
+<!-- §2 MCQ -->
+<div class="sec">
+  <div class="sec-head">
+    <span class="sec-num">§2</span>
+    <span class="sec-title">Exercise A — Multiple Choice</span>
+  </div>
+  <p style="font-size:0.87rem;color:var(--mid);margin-bottom:1.2rem;font-style:italic;">Choose the correct option. Read the feedback carefully — even for correct answers.</p>
+
+  <div class="qb" data-qid="g1">
+    <div class="q-tag">Question 1</div>
+    <div class="q-text">You know they don't allow <strong>_______________</strong> in here.</div>
+    <div class="opts">
+      <button class="ob" onclick="mcq(this,'g1','a')"><span class="ol">a</span> eat and drink</button>
+      <button class="ob" onclick="mcq(this,'g1','b')"><span class="ol">b</span> you eat and drink</button>
+      <button class="ob" onclick="mcq(this,'g1','c')"><span class="ol">c</span> to eat and drink</button>
+      <button class="ob" onclick="mcq(this,'g1','d')"><span class="ol">d</span> eating and drinking</button>
+    </div>
+    <div class="fb" id="fb-g1"></div>
+  </div>
+
+  <div class="qb" data-qid="g2">
+    <div class="q-tag">Question 2</div>
+    <div class="q-text">He never <strong>_______________</strong> doing that.</div>
+    <div class="opts">
+      <button class="ob" onclick="mcq(this,'g2','a')"><span class="ol">a</span> agreed</button>
+      <button class="ob" onclick="mcq(this,'g2','b')"><span class="ol">b</span> concentrated</button>
+      <button class="ob" onclick="mcq(this,'g2','c')"><span class="ol">c</span> mentioned</button>
+      <button class="ob" onclick="mcq(this,'g2','d')"><span class="ol">d</span> persuaded</button>
+    </div>
+    <div class="fb" id="fb-g2"></div>
+  </div>
+
+  <div class="qb" data-qid="g3">
+    <div class="q-tag">Question 3</div>
+    <div class="q-text">Flights kept <strong>_______________</strong> because of bad weather.</div>
+    <div class="opts">
+      <button class="ob" onclick="mcq(this,'g3','a')"><span class="ol">a</span> delaying</button>
+      <button class="ob" onclick="mcq(this,'g3','b')"><span class="ol">b</span> being delayed</button>
+      <button class="ob" onclick="mcq(this,'g3','c')"><span class="ol">c</span> having delayed</button>
+      <button class="ob" onclick="mcq(this,'g3','d')"><span class="ol">d</span> having been delayed</button>
+    </div>
+    <div class="fb" id="fb-g3"></div>
+  </div>
+
+  <div class="qb" data-qid="g4">
+    <div class="q-tag">Question 4</div>
+    <div class="q-text">In my dream, Brad Pitt offered me a ride on his motorbike and I told him I'd rather <strong>_______________</strong>.</div>
+    <div class="opts">
+      <button class="ob" onclick="mcq(this,'g4','a')"><span class="ol">a</span> walk</button>
+      <button class="ob" onclick="mcq(this,'g4','b')"><span class="ol">b</span> walking</button>
+      <button class="ob" onclick="mcq(this,'g4','c')"><span class="ol">c</span> walked</button>
+      <button class="ob" onclick="mcq(this,'g4','d')"><span class="ol">d</span> to walk</button>
+    </div>
+    <div class="fb" id="fb-g4"></div>
+  </div>
+
+  <div class="qb" data-qid="g5">
+    <div class="q-tag">Question 5</div>
+    <div class="q-text">Mrs Jacobson reminded us of the importance <strong>_______________</strong> our passports in a safe place.</div>
+    <div class="opts">
+      <button class="ob" onclick="mcq(this,'g5','a')"><span class="ol">a</span> keep</button>
+      <button class="ob" onclick="mcq(this,'g5','b')"><span class="ol">b</span> keeping</button>
+      <button class="ob" onclick="mcq(this,'g5','c')"><span class="ol">c</span> to keep</button>
+      <button class="ob" onclick="mcq(this,'g5','d')"><span class="ol">d</span> of keeping</button>
+    </div>
+    <div class="fb" id="fb-g5"></div>
+  </div>
+</div>
+
+<!-- §3 ERROR ID -->
+<div class="sec">
+  <div class="sec-head">
+    <span class="sec-num">§3</span>
+    <span class="sec-title">Exercise B — Identify the Error</span>
+  </div>
+  <p style="font-size:0.87rem;color:var(--mid);margin-bottom:1.2rem;font-style:italic;">One underlined expression (A, B, C or D) must be changed. Which one?</p>
+
+  <div class="qb" data-qid="ge1">
+    <div class="q-tag">Question 6</div>
+    <div class="q-text">
+      I really do regret <span class="ul-key"><sup class="lbl">A</sup> not to learn</span> <span class="ul-key"><sup class="lbl">B</sup> to play</span> the piano when I had so many opportunities <span class="ul-key"><sup class="lbl">C</sup> to learn</span> and <span class="ul-key"><sup class="lbl">D</sup> practise</span> in school.
+    </div>
+    <div class="err-row">
+      <button class="eo" onclick="err(this,'ge1','A')">A</button>
+      <button class="eo" onclick="err(this,'ge1','B')">B</button>
+      <button class="eo" onclick="err(this,'ge1','C')">C</button>
+      <button class="eo" onclick="err(this,'ge1','D')">D</button>
+    </div>
+    <div class="fb" id="fb-ge1"></div>
+  </div>
+
+  <div class="qb" data-qid="ge2">
+    <div class="q-tag">Question 7</div>
+    <div class="q-text">
+      When I asked the students <span class="ul-key"><sup class="lbl">A</sup> to help me move</span> the chairs, some girls volunteered <span class="ul-key"><sup class="lbl">B</sup> to carry</span> one each for me and some boys <span class="ul-key"><sup class="lbl">C</sup> offered to take</span> the others, but Mark <span class="ul-key"><sup class="lbl">D</sup> refused me to help</span> at all.
+    </div>
+    <div class="err-row">
+      <button class="eo" onclick="err(this,'ge2','A')">A</button>
+      <button class="eo" onclick="err(this,'ge2','B')">B</button>
+      <button class="eo" onclick="err(this,'ge2','C')">C</button>
+      <button class="eo" onclick="err(this,'ge2','D')">D</button>
+    </div>
+    <div class="fb" id="fb-ge2"></div>
+  </div>
+
+  <div class="qb" data-qid="ge3">
+    <div class="q-tag">Question 8</div>
+    <div class="q-text">
+      When we're <span class="ul-key"><sup class="lbl">A</sup> ready to leave</span> the house, my mother always <span class="ul-key"><sup class="lbl">B</sup> tells us wait</span> while she checks in the kitchen because she's <span class="ul-key"><sup class="lbl">C</sup> afraid to go</span> out <span class="ul-key"><sup class="lbl">D</sup> without making</span> sure everything is turned off.
+    </div>
+    <div class="err-row">
+      <button class="eo" onclick="err(this,'ge3','A')">A</button>
+      <button class="eo" onclick="err(this,'ge3','B')">B</button>
+      <button class="eo" onclick="err(this,'ge3','C')">C</button>
+      <button class="eo" onclick="err(this,'ge3','D')">D</button>
+    </div>
+    <div class="fb" id="fb-ge3"></div>
+  </div>
+
+  <div class="qb" data-qid="ge4">
+    <div class="q-tag">Question 9</div>
+    <div class="q-text">
+      I will never forget <span class="ul-key"><sup class="lbl">A</sup> to visit</span> Egypt as a child. It was so exciting <span class="ul-key"><sup class="lbl">B</sup> to stand</span> beside the pyramids. When it was time for us <span class="ul-key"><sup class="lbl">C</sup> to go</span> home, my parents say I cried and begged them <span class="ul-key"><sup class="lbl">D</sup> not to leave</span>.
+    </div>
+    <div class="err-row">
+      <button class="eo" onclick="err(this,'ge4','A')">A</button>
+      <button class="eo" onclick="err(this,'ge4','B')">B</button>
+      <button class="eo" onclick="err(this,'ge4','C')">C</button>
+      <button class="eo" onclick="err(this,'ge4','D')">D</button>
+    </div>
+    <div class="fb" id="fb-ge4"></div>
+  </div>
+
+  <div class="qb" data-qid="ge5">
+    <div class="q-tag">Question 10</div>
+    <div class="q-text">
+      It really is better <span class="ul-key"><sup class="lbl">A</sup> to ask</span> for help instead of <span class="ul-key"><sup class="lbl">B</sup> pretending to know</span> how <span class="ul-key"><sup class="lbl">C</sup> to do</span> something when you are probably not capable <span class="ul-key"><sup class="lbl">D</sup> to do</span> it at all.
+    </div>
+    <div class="err-row">
+      <button class="eo" onclick="err(this,'ge5','A')">A</button>
+      <button class="eo" onclick="err(this,'ge5','B')">B</button>
+      <button class="eo" onclick="err(this,'ge5','C')">C</button>
+      <button class="eo" onclick="err(this,'ge5','D')">D</button>
+    </div>
+    <div class="fb" id="fb-ge5"></div>
+  </div>
+</div>
+
+<!-- §4 SENTENCE TRANSFORMATION -->
+<div class="sec">
+  <div class="sec-head">
+    <span class="sec-num">§4</span>
+    <span class="sec-title">Exercise C — Sentence Transformation</span>
+  </div>
+  <p style="font-size:0.87rem;color:var(--mid);margin-bottom:1.2rem;font-style:italic;">Rewrite the sentence using a gerund or infinitive so the meaning stays the same.</p>
+
+  <div class="qb" data-qid="gt1">
+    <div class="q-tag">Question 11</div>
+    <div class="q-text">It's sometimes hard finding a place to park.<br>→ A place to park <strong>_______________</strong></div>
+    <div class="ti-row">
+      <input type="text" id="gt1-in" placeholder="complete the sentence…">
+      <button class="chk" onclick="chkT('gt1',['is sometimes hard to find','is hard to find','is sometimes difficult to find'])">Check</button>
+    </div>
+    <div class="fb" id="fb-gt1"></div>
+  </div>
+
+  <div class="qb" data-qid="gt2">
+    <div class="q-tag">Question 12</div>
+    <div class="q-text">Is keeping all these old files really necessary?<br>→ Is it really necessary <strong>_______________</strong>?</div>
+    <div class="ti-row">
+      <input type="text" id="gt2-in" placeholder="complete the sentence…">
+      <button class="chk" onclick="chkT('gt2',['to keep all these old files','to keep all these files'])">Check</button>
+    </div>
+    <div class="fb" id="fb-gt2"></div>
+  </div>
+
+  <div class="qb" data-qid="gt3">
+    <div class="q-tag">Question 13</div>
+    <div class="q-text">He shouldn't buy a new car now.<br>→ It would be a mistake for <strong>_______________</strong></div>
+    <div class="ti-row">
+      <input type="text" id="gt3-in" placeholder="complete the sentence…">
+      <button class="chk" onclick="chkT('gt3',['him to buy a new car now','him to buy a new car'])">Check</button>
+    </div>
+    <div class="fb" id="fb-gt3"></div>
+  </div>
+
+  <div class="qb" data-qid="gt4">
+    <div class="q-tag">Question 14</div>
+    <div class="q-text">Amy was bitten by a dog when she was very young and she still remembers it.<br>→ Amy still remembers <strong>_______________</strong></div>
+    <div class="ti-row">
+      <input type="text" id="gt4-in" placeholder="complete the sentence…">
+      <button class="chk" onclick="chkT('gt4',['being bitten by a dog when she was very young','being bitten by a dog','having been bitten by a dog when she was very young','having been bitten by a dog'])">Check</button>
+    </div>
+    <div class="fb" id="fb-gt4"></div>
+  </div>
+
+  <div class="qb" data-qid="gt5">
+    <div class="q-tag">Question 15</div>
+    <div class="q-text">The boy said that he hadn't done anything wrong.<br>→ The boy denied <strong>_______________</strong></div>
+    <div class="ti-row">
+      <input type="text" id="gt5-in" placeholder="complete the sentence…">
+      <button class="chk" onclick="chkT('gt5',['having done anything wrong','doing anything wrong','having done anything wrong.','doing anything wrong.'])">Check</button>
+    </div>
+    <div class="fb" id="fb-gt5"></div>
+  </div>
+</div>
+
+<!-- §5 EXAM CLOZE -->
+<div class="sec">
+  <div class="sec-head">
+    <span class="sec-num">§5</span>
+    <span class="sec-title">Exercise D — Exam-Style Passage Cloze</span>
+  </div>
+  <p style="font-size:0.87rem;color:var(--mid);margin-bottom:1.2rem;font-style:italic;">Complete the debate speech below by filling in the blanks using the correct form of the verb in brackets. This mirrors your final exam format exactly.</p>
+
+  <div class="pbox">
+    <p>Good morning esteemed judges, fellow debaters, and members of the audience. Today, we are debating on the motion, "soft skills are more important than hard skills in the workplace". As the first speaker of the opposition, I intend <strong><em>to argue</em> (e.g.)</strong> against this motion for the <sup class="cn">1</sup><input class="ci" id="dc1" placeholder="(follow)"> reasons.</p>
+    <br>
+    <p>Firstly, soft skills help employees <sup class="cn">2</sup><input class="ci" id="dc2" placeholder="(develop)"> strong connections with their colleagues. A <sup class="cn">3</sup><input class="ci" id="dc3" placeholder="(lead)"> HR professional acknowledges that soft skills carry more weight than hard technical skills when making <sup class="cn">4</sup><input class="ci" id="dc4" placeholder="(hire)"> decisions. In fact, strong communication skills let an employee <sup class="cn">5</sup><input class="ci" id="dc5" placeholder="(negotiate)"> better deals, while poor soft skills make a team <sup class="cn">6</sup><input class="ci" id="dc6" placeholder="(fail)"> entirely. This is because a person will not succeed at a job if they do not know how <sup class="cn">7</sup><input class="ci" id="dc7" placeholder="(communicate)"> effectively. A recent survey showed that a majority of employees were passed over for promotion for not <sup class="cn">8</sup><input class="ci" id="dc8" placeholder="(contribute)"> enough to the work culture. Therefore, ambitious professionals had better <sup class="cn">9</sup><input class="ci" id="dc9" placeholder="(prioritize)"> interpersonal growth.</p>
+    <br>
+    <p>Secondly, although <sup class="cn">10</sup><input class="ci" id="dc10" placeholder="(cultivate)"> soft skills is more demanding, it can be useful in allowing you <sup class="cn">11</sup><input class="ci" id="dc11" placeholder="(deliver)"> your ideas more persuasively. Many capable employees tend to <sup class="cn">12</sup><input class="ci" id="dc12" placeholder="(struggle)"> with voicing ideas in meetings, <sup class="cn">13</sup><input class="ci" id="dc13" placeholder="(lower)"> their chances of being noticed. Managers often watch these quiet employees <sup class="cn">14</sup><input class="ci" id="dc14" placeholder="(shrink)"> away during discussions, which makes them unlikely candidates for leadership roles, despite their strong hard skills.</p>
+    <br>
+    <p>Finally, we must <sup class="cn">15</sup><input class="ci" id="dc15" placeholder="(recognize)"> that soft skills endure the test of time. Technology advances rapidly and certain hard skills may become outdated within our generation, while the importance of soft skills will continue <sup class="cn">16</sup><input class="ci" id="dc16" placeholder="(persist)">. Therefore, technical ability alone cannot <sup class="cn">17</sup><input class="ci" id="dc17" placeholder="(guarantee)"> career longevity, which is why soft skills are definitely more important than hard skills.</p>
+  </div>
+
+  <div class="sub-row">
+    <button class="sub-btn" id="subDC" onclick="checkDC()">Check All Answers</button>
+    <button class="rst-btn" onclick="resetDC()">Try Again</button>
+  </div>
+  <div class="result-box" id="dcResult"></div>
+</div>
+
+</main>
+
+<footer>Marymount Secondary School · S3 ELAN Final Exam Preparation · Gerunds &amp; Infinitives</footer>
+
+<script>
+const MCQD = {
+  g1: { ans:'d', fb:{
+    a:'❌ A bare verb ("eat and drink") cannot follow "allow" directly. "Allow" needs a gerund or an object + infinitive.',
+    b:'❌ This would need to be "allow you to eat and drink" — i.e., object + infinitive. Without the object pronoun, this structure is incomplete.',
+    c:'❌ "Allow to eat and drink" would need an object: "allow <em>you</em> to eat and drink". Without one, the infinitive is not licensed here.',
+    d:'✓ <strong>eating and drinking</strong> — "allow + gerund" is correct when no specific object is mentioned. "They don\'t allow eating and drinking" treats the activity in general.'
+  }},
+  g2: { ans:'c', fb:{
+    a:'❌ "agreed doing" — <em>agree</em> is followed by an infinitive, not a gerund: "agreed to do".',
+    b:'❌ "concentrated doing" — <em>concentrate</em> takes a preposition before the gerund: "concentrated <em>on</em> doing".',
+    c:'✓ <strong>mentioned</strong> — <em>mention</em> is followed by a gerund. "He never mentioned doing that" is grammatically correct.',
+    d:'❌ "persuaded doing" — <em>persuade</em> takes an object + infinitive: "persuaded <em>him</em> to do that".'
+  }},
+  g3: { ans:'b', fb:{
+    a:'❌ "kept delaying" would mean the flights were actively delaying (as an agent). But flights don\'t delay themselves — they are delayed by external forces (weather). We need a passive gerund.',
+    b:'✓ <strong>being delayed</strong> — the passive gerund is correct. The flights are the recipients of the action, not the agents. "Kept being delayed" = the delays kept happening to the flights.',
+    c:'❌ "having delayed" = active perfect gerund, implying the flights caused the delay. Semantically wrong.',
+    d:'❌ "having been delayed" = passive perfect gerund — grammatically possible but incorrect here because it implies the delaying was completed before the "keeping". The simple passive gerund (b) is the right choice.'
+  }},
+  g4: { ans:'a', fb:{
+    a:'✓ <strong>walk</strong> — after "would rather", use the bare infinitive (base verb without "to"). "I\'d rather walk" is the correct structure.',
+    b:'❌ "would rather walking" — after "would rather", a gerund is not used.',
+    c:'❌ "would rather walked" — past simple is not used after "would rather" to refer to a present/future preference.',
+    d:'❌ "would rather to walk" — after "would rather", the infinitive is used WITHOUT "to" (bare infinitive).'
+  }},
+  g5: { ans:'d', fb:{
+    a:'❌ A bare verb cannot directly follow "the importance".',
+    b:'❌ "the importance keeping" — a gerund directly after "importance" with no preposition is incorrect.',
+    c:'❌ "the importance to keep" — while "importance" can sometimes work with infinitives in some structures, in this sentence the preposition "of" is standard and required.',
+    d:'✓ <strong>of keeping</strong> — the standard phrase is "the importance <em>of</em> + gerund". The preposition "of" must appear, and it forces the gerund form: "the importance of keeping your passports safe".'
+  }}
+};
+
+const ERRD = {
+  ge1: { ans:'A', fb:{
+    A:'✓ A ("not to learn") — error. <em>Regret</em> when referring to a past memory/action is followed by a gerund: <em>regret + gerund</em> = feel sorry about something you did or didn\'t do. Correct: "regret <strong>not learning</strong> to play the piano".',
+    B:'❌ B ("to play") — correct. <em>Learn</em> is followed by an infinitive: "learn to play".',
+    C:'❌ C ("to learn") — correct. In "opportunities to learn", the infinitive follows the noun <em>opportunities</em>.',
+    D:'❌ D ("practise") — correct. Coordinated with "to learn": "opportunities to learn and practise".'
+  }},
+  ge2: { ans:'D', fb:{
+    A:'❌ A ("to help me move") — correct. <em>Ask sb to</em> + infinitive is standard.',
+    B:'❌ B ("to carry") — correct. <em>Volunteer to</em> + infinitive is standard.',
+    C:'❌ C ("offered to take") — correct. <em>Offer to</em> + infinitive is standard.',
+    D:'✓ D ("refused me to help") — error. <em>Refuse</em> does NOT take an object before the infinitive. Correct forms: "refused <strong>to help</strong>" or "refused <strong>to help me</strong>". Compare with verbs that DO take objects: <em>tell sb to, ask sb to, persuade sb to</em>.'
+  }},
+  ge3: { ans:'B', fb:{
+    A:'❌ A ("ready to leave") — correct. Adjective + infinitive: "ready to leave".',
+    B:'✓ B ("tells us wait") — error. <em>Tell sb to do sth</em> requires "to": "always tells us <strong>to wait</strong>". The infinitive marker cannot be dropped with <em>tell</em>. (Compare with verbs like <em>let, make, have</em> which take bare infinitives.)',
+    C:'❌ C ("afraid to go") — correct. Adjective + infinitive.',
+    D:'❌ D ("without making") — correct. "Without" is a preposition, so the gerund follows.'
+  }},
+  ge4: { ans:'A', fb:{
+    A:'✓ A ("to visit") — error. <em>Forget + infinitive</em> means "fail to do something (in the future)". But here, the meaning is clearly a memory of a past event ("as a child"). So we need <em>forget + gerund</em>: "I will never forget <strong>visiting</strong> Egypt as a child." This is the remember/forget meaning-change pattern.',
+    B:'❌ B ("to stand") — correct. It was exciting + infinitive: "exciting to stand".',
+    C:'❌ C ("to go") — correct. "Time for us to go" — infinitive after "time for sb".',
+    D:'❌ D ("not to leave") — correct. <em>Beg sb not to do sth</em> — object + negative infinitive.'
+  }},
+  ge5: { ans:'D', fb:{
+    A:'❌ A ("to ask") — correct. "Better to ask" — adjective + infinitive.',
+    B:'❌ B ("pretending to know") — correct. <em>Pretend</em> + infinitive.',
+    C:'❌ C ("to do") — correct. "How to do something" — question word + infinitive.',
+    D:'✓ D ("to do") — error. <em>Capable of</em> requires a gerund after the preposition "of": "capable <strong>of doing</strong> it". This is the preposition → gerund rule.'
+  }}
+};
+
+const DC_ANS = {
+  dc1:  ['following'],
+  dc2:  ['develop'],
+  dc3:  ['leading'],
+  dc4:  ['hiring'],
+  dc5:  ['negotiate'],
+  dc6:  ['fail'],
+  dc7:  ['to communicate'],
+  dc8:  ['contributing'],
+  dc9:  ['prioritize','prioritise'],
+  dc10: ['cultivating'],
+  dc11: ['to deliver'],
+  dc12: ['struggle'],
+  dc13: ['lowering'],
+  dc14: ['shrink'],
+  dc15: ['recognize','recognise'],
+  dc16: ['to persist'],
+  dc17: ['guarantee']
+};
+
+const DC_FB = {
+  dc1:  'Participial adjective before noun: <em>following</em> — "for the following reasons".',
+  dc2:  '<strong>Bare infinitive</strong> after <em>help</em> + object: "help employees <em>develop</em>". Both bare and <em>to</em>-infinitive are grammatical after <em>help</em>, but the bare form is preferred here — it is more direct and action-focused.',
+  dc3:  'Participial adjective: <em>leading</em> — "a leading HR professional" = a prominent one.',
+  dc4:  'Gerund as noun modifier: <em>hiring decisions</em>.',
+  dc5:  '<strong>Bare infinitive</strong> after <em>let</em> + object: "let an employee <em>negotiate</em>". <em>Let</em> is a causative verb and always takes a bare infinitive, never <em>to</em>.',
+  dc6:  '<strong>Bare infinitive</strong> after <em>make</em> + object: "make a team <em>fail</em>". Like <em>let</em>, <em>make</em> (causative) always takes a bare infinitive.',
+  dc7:  'Infinitive after <em>how</em>: <em>how to communicate</em>.',
+  dc8:  'Gerund after "for not": preposition <em>for</em> + negative gerund: <em>not contributing</em>.',
+  dc9:  '<strong>Bare infinitive</strong> after <em>had better</em>: "had better <em>prioritize</em>". <em>Had better</em> always takes a bare infinitive — never <em>to</em>.',
+  dc10: 'Gerund as subject: <em>cultivating soft skills is…</em>',
+  dc11: 'Infinitive after <em>allow sb</em>: <em>allow you to deliver</em>.',
+  dc12: '<strong>Bare infinitive</strong> after <em>tend to</em>: "tend to <em>struggle</em>". The <em>to</em> belongs to <em>tend</em>, not to the following verb — so <em>struggle</em> is the bare form.',
+  dc13: 'Participial clause (reduced relative / result clause): <em>lowering their chances</em>.',
+  dc14: '<strong>Bare infinitive</strong> after perception verb <em>watch</em> + object: "watch employees <em>shrink</em>". Perception verbs (<em>see, hear, watch, notice, feel</em>) + object take a bare infinitive (completed action) or <em>-ing</em> (action in progress). Here the bare form emphasises the repeated observable behaviour.',
+  dc15: '<strong>Bare infinitive</strong> after modal <em>must</em>: "must <em>recognize</em>". All modal verbs (<em>can, will, must, should, may, might, could, would</em>) are followed by the bare infinitive.',
+  dc16: 'Infinitive after <em>continue</em>: <em>continue to persist</em>.',
+  dc17: '<strong>Bare infinitive</strong> after modal <em>cannot</em>: "cannot <em>guarantee</em>". Modal + bare infinitive — the <em>to</em> is never used after a modal.'
+};
+
+// ── STATE ──────────────────────────────────────────────────────────────────────
+let ans = {};
+const TOTAL = 5+5+5+17;
+
+function upd() {
+  const d = Object.keys(ans).length;
+  document.getElementById('barCount').textContent = `${d} / ${TOTAL} answered`;
+  document.getElementById('barFill').style.width = (d/TOTAL*100)+'%';
+}
+function mark(id) { if(!ans[id]){ans[id]=true;upd();} }
+function norm(s) { return s.trim().toLowerCase().replace(/['']/g,"'").replace(/[.?!]$/,''); }
+
+function mcq(btn, qid, chosen) {
+  const block = btn.closest('[data-qid]');
+  block.querySelectorAll('.ob').forEach(b=>b.disabled=true);
+  const fb = document.getElementById('fb-'+qid);
+  const d = MCQD[qid];
+  const letter = btn.querySelector('.ol').textContent.trim().toLowerCase();
+  if(letter===d.ans){ btn.classList.add('correct'); fb.className='fb show correct'; }
+  else {
+    btn.classList.add('wrong'); fb.className='fb show wrong';
+    block.querySelectorAll('.ob').forEach(b=>{ if(b.querySelector('.ol').textContent.trim().toLowerCase()===d.ans) b.classList.add('reveal'); });
+  }
+  fb.innerHTML = d.fb[letter]||d.fb[d.ans];
+  mark(qid);
+}
+
+function err(btn, qid, chosen) {
+  const block = btn.closest('[data-qid]');
+  block.querySelectorAll('.eo').forEach(b=>b.disabled=true);
+  const fb = document.getElementById('fb-'+qid);
+  const d = ERRD[qid];
+  if(chosen===d.ans){ btn.classList.add('correct'); fb.className='fb show correct'; }
+  else {
+    btn.classList.add('wrong'); fb.className='fb show wrong';
+    block.querySelectorAll('.eo').forEach(b=>{ if(b.textContent.trim()===d.ans) b.classList.add('reveal'); });
+  }
+  fb.innerHTML = d.fb[chosen];
+  mark(qid);
+}
+
+function chkT(qid, accepted) {
+  const inp = document.getElementById(qid+'-in');
+  const fb = document.getElementById('fb-'+qid);
+  const val = norm(inp.value);
+  const ok = accepted.some(a=>val===norm(a));
+  inp.disabled=true;
+  inp.closest('.qb').querySelector('.chk').disabled=true;
+  if(ok){ inp.classList.add('correct'); fb.className='fb show correct'; fb.textContent='✓ Correct!'; }
+  else { inp.classList.add('wrong'); fb.className='fb show wrong'; fb.innerHTML=`✗ Model answer: <em>${accepted[0]}</em>`; }
+  mark(qid);
+}
+
+function checkDC() {
+  let ok=0, tot=Object.keys(DC_ANS).length;
+  for(const [id,acc] of Object.entries(DC_ANS)){
+    const inp=document.getElementById(id);
+    if(!inp) continue;
+    const v=norm(inp.value);
+    inp.disabled=true;
+    const correct=acc.some(a=>v===norm(a));
+    inp.classList.remove('correct','wrong');
+    inp.classList.add(correct?'correct':'wrong');
+    if(correct) ok++;
+    mark('dc_'+id);
+  }
+  document.getElementById('subDC').disabled=true;
+  const box=document.getElementById('dcResult');
+  box.className='result-box show';
+  let html=`<div class="big-sc">${ok} / ${tot}</div><p>`;
+  for(const [id,acc] of Object.entries(DC_ANS)){
+    const inp=document.getElementById(id);
+    if(inp&&!inp.classList.contains('correct')){
+      const n=id.replace('dc','');
+      html+=`<strong>(${n})</strong> ${DC_FB[id]}<br>`;
+    }
+  }
+  if(ok===tot) html+='🎉 Perfect score!';
+  html+='</p>';
+  box.innerHTML=html;
+}
+
+function resetDC() {
+  for(const id of Object.keys(DC_ANS)){
+    const inp=document.getElementById(id);
+    if(!inp) continue;
+    inp.value=''; inp.disabled=false;
+    inp.classList.remove('correct','wrong');
+    delete ans['dc_'+id];
+  }
+  document.getElementById('subDC').disabled=false;
+  document.getElementById('dcResult').className='result-box';
+  upd();
+}
+
+upd();
+</script>
+</body>
+</html>
